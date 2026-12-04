@@ -1,26 +1,60 @@
 # Design System
 
-CUNY ClubHub uses a custom responsive design inspired by the supplied reference screens: a deep navy sidebar, bright blue actions, white cards on a cool gray background, photo-like category artwork, and clear match/fit badges.
+CUNY ClubHub uses a warm neutral design built on the IBM Carbon Design System v11 token model: warm gray surfaces and text, warm-neutral primary actions, and blue-60 reserved for focus. Cards stay white over a warm white page background, with photo-like category artwork and clear match/fit badges.
 
 ## Design tokens
 
+The Carbon token map is the source of truth. It is defined in `tools/carbon/theme.scss` and compiled to `app/static/vendor/carbon/theme.css`. The app-level tokens below reference those Carbon custom properties, with the literal value shown as a fallback.
+
 | Token | Value | Use |
 |---|---|---|
-| `--navy` | `#081f3d` | Sidebar, dark surfaces |
-| `--navy-2` | `#0b2a4a` | Sidebar gradient |
-| `--blue` | `#0b63f6` | Primary actions, active nav |
-| `--blue-soft` | `#e8f0ff` | Secondary buttons, icon tiles |
-| `--bg` | `#f4f7fc` | Page background |
-| `--surface` | `#ffffff` | Cards, panels |
-| `--text` | `#0f172a` | Primary text |
-| `--muted` | `#64748b` | Metadata |
-| `--border` | `#e2e8f0` | Borders and dividers |
+| `--navy` | `#171414` (warmGray-100) | Sidebar, dark surfaces |
+| `--navy-2` | `#272525` (warmGray-90) | Sidebar gradient |
+| `--navy-3` | `#3c3838` (warmGray-80) | Raised dark surfaces |
+| `--blue` | `var(--cds-button-primary)` → `#272525` | Primary actions, links, active accents |
+| `--blue-2` | `var(--cds-button-primary-hover)` → `#3c3838` | Primary action hover |
+| `--blue-soft` | `var(--cds-layer-01)` → `#f7f3f2` | Secondary buttons, icon tiles |
+| `--bg` | `var(--cds-background)` → `#faf9f8` | Page background |
+| `--surface` | `var(--cds-layer-02)` → `#ffffff` | Cards, panels |
+| `--surface-2` | `var(--cds-layer-01)` → `#f7f3f2` | Insets, hovers |
+| `--text` | `var(--cds-text-primary)` → `#171414` | Primary text |
+| `--muted` | `var(--cds-text-secondary)` → `#565151` | Metadata |
+| `--border` | `var(--cds-border-subtle-01)` → `#e5e0df` | Borders and dividers |
 | `--green` | `#0f9f6e` | Fit/match success |
 | `--amber` | `#d97706` | Warnings, partial overlap |
 | `--red` | `#dc2626` | Errors, conflicts |
 | `--violet` | `#7c3aed` | Officer accents, AI badges |
 
-Spacing follows an 8px base with 12/16/20/24/32px gaps. Cards use 14–22px radii and light shadows. Typography is an Inter-style system stack.
+### Carbon theme map
+
+| Carbon token | Value | Carbon source |
+|---|---|---|
+| `$background` | `#faf9f8` | Custom warm white base |
+| `$layer-01` | `#f7f3f2` | `warm-gray-10` |
+| `$layer-02` | `#ffffff` | `white` |
+| `$layer-hover-01` | `#f0e8e6` | `warm-gray-10-hover` |
+| `$layer-selected-01` | `#e5e0df` | `warm-gray-20` |
+| `$field-01` | `#f7f3f2` | `warm-gray-10` |
+| `$field-hover-01` | `#e5e0df` | `warm-gray-20` |
+| `$border-subtle-01` | `#e5e0df` | `warm-gray-20` |
+| `$border-strong-01` | `#8f8b8b` | `warm-gray-50` |
+| `$text-primary` | `#171414` | `warm-gray-100` |
+| `$text-secondary` | `#565151` | `warm-gray-70` |
+| `$text-helper` | `#726e6e` | `warm-gray-60` |
+| `$icon-primary` | `#171414` | `warm-gray-100` |
+| `$button-primary` | `#272525` | `warm-gray-90` |
+| `$button-primary-hover` | `#3c3838` | `warm-gray-80` |
+| `$button-primary-active` | `#171414` | `warm-gray-100` |
+| `$focus` | `#0f62fe` | `blue-60` (kept for accessibility) |
+
+Rebuild the theme after editing the map:
+
+```bash
+npm install --prefix tools/carbon
+npm run build --prefix tools/carbon
+```
+
+Spacing follows an 8px base with 12/16/20/24/32px gaps. Cards use 14–22px radii and light warm shadows. Typography is IBM Plex Sans, vendored locally.
 
 ## Layout
 
@@ -71,7 +105,7 @@ Spacing follows an 8px base with 12/16/20/24/32px gaps. Cards use 14–22px radi
 
 ## Carbon-aligned CUNY campus picker
 
-The topbar campus selector follows the Carbon Dropdown anatomy while retaining the CUNY ClubHub palette. Reference: [Carbon Dropdown guidelines](https://www.carbondesignsystem.com/components/dropdown/usage/).
+The topbar campus selector follows the Carbon Dropdown anatomy in the shared warm neutral palette. Reference: [Carbon Dropdown guidelines](https://www.carbondesignsystem.com/components/dropdown/usage/).
 
 - Visible `Campus` label on wide screens; accessible label retained on compact screens.
 - 40px field and 40px menu options.
@@ -88,7 +122,7 @@ The topbar campus selector follows the Carbon Dropdown anatomy while retaining t
 - Focus returns to the trigger after closing.
 - Native `<noscript>` select fallback.
 
-The rest of the application keeps the existing navy/blue CUNY ClubHub theme; only the dropdown behavior and styling align with Carbon.
+The rest of the application uses the same warm neutral palette; the dropdown inherits the Carbon field, layer, border, text, and focus tokens.
 
 
 
@@ -99,9 +133,9 @@ CUNY ClubHub uses official Carbon Web Components where they improve behavior and
 - Built from `@carbon/web-components` 2.69.0 and `@carbon/styles` 1.121.0.
 - Assets live in `app/static/vendor/carbon/`.
 - IBM Plex Sans is vendored locally.
-- Carbon theme tokens are emitted from `@carbon/styles`; the existing ClubHub palette remains the primary visual theme.
+- Carbon theme tokens are emitted from the warm neutral map in `tools/carbon/theme.scss`, which drives both Carbon components and the app-level palette.
 - Active adoption: Carbon skip-to-content and Carbon buttons on authentication, preferences, notification settings, club forms, and modal publishing actions.
 - Vendored for subsequent page migrations: search, toggle, tag, notification, and modal component modules.
-- The Carbon MCP server is disabled; the theme and components are built locally from the public Carbon repository.
+- The Carbon MCP server is configured in `opencode.json` and requires a one-time IBMid sign-in; builds and tests do not depend on it.
 
 See `tools/carbon/README.md` for the asset build workflow.

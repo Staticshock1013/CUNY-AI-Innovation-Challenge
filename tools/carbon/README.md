@@ -24,6 +24,10 @@ The build writes:
 
 Do not commit `tools/carbon/node_modules/`.
 
+## Theme
+
+`theme.scss` overrides Carbon's default cool gray / IBM blue theme with the CUNY ClubHub warm neutral map. It sets `$background`, `$layer-01`/`$layer-02`, `$border-subtle-01`, `$text-primary`/`$text-secondary`, `$button-primary` and its hover/active states, and keeps `$focus` on `blue-60` so keyboard focus stays accessible against warm surfaces. The build emits the resulting custom properties to `app/static/vendor/carbon/theme.css`; `app/static/css/styles.css` consumes those `--cds-*` tokens for the app-level palette.
+
 ## Add a component
 
 Import the component entry in `carbon-entry.js`, rerun the build, then update the relevant Jinja template. Follow the Carbon component's official Storybook and accessibility guidance.

@@ -1,6 +1,31 @@
-@use '@carbon/styles/scss/theme';
-@use '@carbon/styles/scss/themes';
+// CUNY ClubHub Carbon theme
+//
+// Warm neutral palette built on Carbon's warmGray scale, with blue-60 kept for
+// focus so keyboard focus stays accessible against the warm surfaces.
+@use '@carbon/styles/scss/colors' as colors;
+@use '@carbon/styles/scss/theme' with (
+  $theme: (
+    // #faf9f8 is the project's warm white base; it is not a Carbon scale step.
+    background: #faf9f8,
+    layer-01: colors.$warm-gray-10,
+    layer-02: colors.$white,
+    layer-hover-01: colors.$warm-gray-10-hover,
+    layer-selected-01: colors.$warm-gray-20,
+    field-01: colors.$warm-gray-10,
+    field-hover-01: colors.$warm-gray-20,
+    border-subtle-01: colors.$warm-gray-20,
+    border-strong-01: colors.$warm-gray-50,
+    text-primary: colors.$warm-gray-100,
+    text-secondary: colors.$warm-gray-70,
+    text-helper: colors.$warm-gray-60,
+    icon-primary: colors.$warm-gray-100,
+    button-primary: colors.$warm-gray-90,
+    button-primary-hover: colors.$warm-gray-80,
+    button-primary-active: colors.$warm-gray-100,
+    focus: colors.$blue-60
+  )
+);
 
 :root {
-  @include theme.theme(themes.$white);
+  @include theme.theme();
 }

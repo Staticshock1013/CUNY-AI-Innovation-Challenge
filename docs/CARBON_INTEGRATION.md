@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project integrates IBM Carbon Design System v11 into a Thymeleaf (server-side rendered) Spring Boot application. Carbon's vanilla CSS is loaded via CDN; no React build step is required.
+This project integrates IBM Carbon Design System v11 into a Flask/Jinja application. Carbon Web Components and theme tokens are vendored locally under `app/static/vendor/carbon/`; no React build step is required. The markup and CSS snippets below are component references, not a separate application stack.
 
 ---
 
@@ -152,14 +152,36 @@ Carbon uses a **16-column** responsive grid:
 
 ---
 
-## Custom Brand Overrides (`src/main/resources/static/css/app.css`)
+## Theme Overrides (`tools/carbon/theme.scss`)
 
-```css
+CUNY ClubHub overrides Carbon's default cool gray / IBM blue theme with a warm neutral map. The compiled tokens are written to `app/static/vendor/carbon/theme.css` and consumed by both Carbon components and the app-level palette in `app/static/css/styles.css`.
+
+```scss
+@use '@carbon/styles/scss/colors' as colors;
+@use '@carbon/styles/scss/theme' with (
+  $theme: (
+    background: #faf9f8,                       // custom warm white
+    layer-01: colors.$warm-gray-10,            // #f7f3f2
+    layer-02: colors.$white,                   // #ffffff
+    border-subtle-01: colors.$warm-gray-20,    // #e5e0df
+    text-primary: colors.$warm-gray-100,       // #171414
+    text-secondary: colors.$warm-gray-70,      // #565151
+    button-primary: colors.$warm-gray-90,      // #272525
+    button-primary-hover: colors.$warm-gray-80,// #3c3838
+    focus: colors.$blue-60                     // #0f62fe
+  )
+);
+
 :root {
-  --cds-interactive-01: #003399;   /* CUNY Blue — primary buttons */
-  --cds-interactive-02: #003399;   /* CUNY Blue — secondary */
-  --cds-highlight: #ffcc00;        /* CUNY Gold — highlights */
+  @include theme.theme();
 }
+```
+
+Keep `$focus` on blue-60: blue is intentionally retained for focus so keyboard focus stays visible against warm surfaces. Rebuild with:
+
+```bash
+npm install --prefix tools/carbon
+npm run build --prefix tools/carbon
 ```
 
 ---
