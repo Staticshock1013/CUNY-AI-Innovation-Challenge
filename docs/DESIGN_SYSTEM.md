@@ -90,3 +90,18 @@ The topbar campus selector follows the Carbon Dropdown anatomy while retaining t
 
 The rest of the application keeps the existing navy/blue CUNY ClubHub theme; only the dropdown behavior and styling align with Carbon.
 
+
+
+## Locally vendored Carbon components
+
+CUNY ClubHub uses official Carbon Web Components where they improve behavior and accessibility without replacing the Flask/Jinja architecture.
+
+- Built from `@carbon/web-components` 2.69.0 and `@carbon/styles` 1.121.0.
+- Assets live in `app/static/vendor/carbon/`.
+- IBM Plex Sans is vendored locally.
+- Carbon theme tokens are emitted from `@carbon/styles`; the existing ClubHub palette remains the primary visual theme.
+- Active adoption: Carbon skip-to-content and Carbon buttons on authentication, preferences, notification settings, club forms, and modal publishing actions.
+- Vendored for subsequent page migrations: search, toggle, tag, notification, and modal component modules.
+- The Carbon MCP server is disabled; the theme and components are built locally from the public Carbon repository.
+
+See `tools/carbon/README.md` for the asset build workflow.

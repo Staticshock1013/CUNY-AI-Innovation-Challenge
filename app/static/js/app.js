@@ -259,6 +259,17 @@
     });
   });
 
+  // Carbon web component buttons do not reliably submit native forms through shadow DOM.
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest?.('cds-button[type="submit"]');
+    if (!button) return;
+    const form = button.closest("form");
+    if (!form) return;
+    event.preventDefault();
+    if (typeof form.requestSubmit === "function") form.requestSubmit();
+    else form.submit();
+  });
+
   // Mark unread dots when notification panel is opened after loading.
   document.body.addEventListener("htmx:afterSwap", function (event) {
     if (event.detail.target?.id === "notificationPanel") {

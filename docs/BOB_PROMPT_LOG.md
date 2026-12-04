@@ -56,3 +56,10 @@ The app runs locally with seeded demo data. External SMS/email/calendar APIs are
 - Configured the hosted Carbon MCP server in `opencode.json`.
 - Added usage, authentication, update, and verification documentation.
 - IBMid OAuth remains a user-completed browser step.
+
+## Carbon Web Components adoption
+
+- Disabled the hosted Carbon MCP server and retained Carbon Builder as a manual static reference.
+- Vendored Carbon Web Components and Carbon theme tokens from the public Carbon repository.
+- Added IBM Plex Sans locally and Carbon skip-to-content.
+- Migrated key buttons to Carbon Web Components and verified form/modal submission.

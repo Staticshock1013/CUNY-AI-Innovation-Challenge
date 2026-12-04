@@ -92,3 +92,11 @@
 - [x] Documented IBMid authentication and verification in `docs/CARBON_MCP.md`.
 - [x] Added an AGENTS.md rule requiring Carbon MCP verification for Carbon design/accessibility work.
 - [ ] Complete IBMid OAuth sign-in.
+
+### Carbon Web Components (2026-12-04)
+- [x] Replaced Carbon MCP dependency with official public Carbon assets.
+- [x] Vendored Carbon Web Components 2.69.0, Carbon styles 1.121.0, and IBM Plex Sans locally.
+- [x] Added Carbon theme tokens, IBM Plex typography, and skip-to-content.
+- [x] Adopted Carbon buttons on authentication, preferences, notification settings, club forms, and event/announcement publishing.
+- [x] Verified Carbon form submission, modal actions, and offline asset loading with Playwright.
+- [ ] Continue selective migration for search, toggles, tags, notifications, and data tables.

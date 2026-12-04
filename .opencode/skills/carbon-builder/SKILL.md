@@ -6,6 +6,8 @@ description: 'Carbon Design System expert for React and Web Components. Use for:
 license: Apache-2.0
 author: Carbon Design System
 tags: carbon, ibm, design-system, react, web-components, charts, ai-chat, labs
+metadata:
+  opencode/autoinvoke: false
 allowed-tools: code_search docs_search get_charts labs_search code_audit
 ---
 

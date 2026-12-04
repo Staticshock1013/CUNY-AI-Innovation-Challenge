@@ -77,7 +77,7 @@
 
   <div class="form-actions">
     <a class="button button-ghost" href="{{ url_for('clubs.detail', club_id=club.id) if club else url_for('main.discover') }}">Cancel</a>
-    <button class="button button-primary" type="submit">{{ icon('check', 17) }} {{ 'Save changes' if club else 'Create club' }}</button>
+    <cds-button type="submit" kind="primary">{{ 'Save changes' if club else 'Create club' }}</cds-button>
   </div>
 </form>
 {% endblock %}

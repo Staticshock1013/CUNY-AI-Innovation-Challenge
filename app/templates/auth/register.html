@@ -32,7 +32,7 @@
       {% for error in form.confirm_password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
     </label>
   </div>
-  <button class="button button-primary button-block" type="submit">{{ icon('sparkles', 18) }} Create account</button>
+  <cds-button class="carbon-auth-button" type="submit" kind="primary" size="lg">Create account</cds-button>
 </form>
 
 <div class="auth-note">

@@ -40,6 +40,7 @@ No Java, Maven, Spring, PostgreSQL, or separate AI microservice is required.
 - Google Calendar links and `.ics` downloads work without any external API.
 - Simulated SMS/calendar delivery outbox; a Twilio sender can be enabled with environment variables.
 - Responsive desktop and mobile UI matching the CUNY ClubHub reference designs.
+- Locally vendored Carbon Web Components, Carbon theme tokens, and IBM Plex Sans ? no runtime CDN dependency.
 - Accessible forms, keyboard navigation, focus states, ARIA errors, reduced-motion support.
 
 ## Quick Start (Windows)
@@ -160,6 +161,7 @@ CUNY AI Challenge/
 - [Responsible AI](docs/RESPONSIBLE_AI.md)
 - [Data Sources](docs/DATA_SOURCES.md)
 - [Carbon Builder + Carbon MCP](docs/CARBON_MCP.md)
+- [Carbon asset build](tools/carbon/README.md)
 
 ## Notification behavior
 

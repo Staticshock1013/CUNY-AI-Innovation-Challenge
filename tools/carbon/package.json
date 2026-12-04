@@ -1,0 +1,15 @@
+﻿{
+  "name": "cuny-clubhub-carbon-build",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@carbon/styles": "1.121.0",
+    "@carbon/web-components": "2.69.0",
+    "esbuild": "^0.25.0",
+    "sass": "^1.93.2"
+  }
+}

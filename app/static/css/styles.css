@@ -28,7 +28,7 @@
   --radius-sm: 10px;
   --radius-lg: 22px;
   --sidebar: 274px;
-  --font: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -920,4 +920,7 @@ input[type="file"] { font-size: .75rem; color: var(--muted); }
 
 
 .campus-picker-open .topbar { z-index: 130; }
+
+
+.carbon-auth-button { width: 100%; max-width: 100%; }
 
