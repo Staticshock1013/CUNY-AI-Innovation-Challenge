@@ -12,5 +12,7 @@ if [ -z "${TESSERACT_CMD:-}" ] && command -v tesseract >/dev/null 2>&1; then
   export TESSERACT_CMD="$(command -v tesseract)"
 fi
 
-echo "Starting CUNY ClubHub at http://localhost:5000"
-exec .venv/bin/waitress-serve --listen=127.0.0.1:5000 wsgi:app
+PORT="${PORT:-5000}"
+
+echo "Starting CUNY ClubHub at http://localhost:${PORT}"
+exec .venv/bin/waitress-serve --listen="127.0.0.1:${PORT}" wsgi:app
