@@ -607,3 +607,89 @@ select.form-input { cursor: pointer; }
   .member-join-footer { flex-direction: column; gap: 12px; align-items: stretch; }
 }
 
+
+/* ============================================================
+   LOGIN PAGE — two-panel with demo accounts
+   ============================================================ */
+
+.login-shell {
+  display: flex; min-height: 100vh;
+}
+
+/* Left brand panel */
+.login-brand {
+  width: 360px; min-width: 360px;
+  background: linear-gradient(160deg, #0d2b5e 0%, #0f1e40 60%, #0a1628 100%);
+  border-right: 1px solid var(--cds-border-subtle);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 48px 28px; gap: 0;
+}
+.login-brand svg { width: 52px; height: 52px; }
+.login-brand-name {
+  font-size: 22px; font-weight: 700; color: #fff;
+  margin: 14px 0 4px; text-align: center;
+}
+.login-brand-tag { font-size: 13px; color: var(--cds-text-secondary); margin-bottom: 32px; text-align: center; }
+
+/* Right form panel */
+.login-form-panel {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 40px 24px; background: var(--cds-background); overflow-y: auto;
+}
+
+/* Demo box in left panel */
+.demo-box {
+  width: 100%;
+  background: rgba(15,98,254,0.08);
+  border: 1px solid rgba(15,98,254,0.25);
+  border-radius: 10px; padding: 16px;
+}
+.demo-box__title {
+  font-size: 12px; font-weight: 700; color: #78a9ff;
+  margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.demo-account {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--cds-layer); border: 1px solid var(--cds-border-subtle);
+  border-radius: 8px; padding: 12px; cursor: pointer; margin-bottom: 8px;
+  transition: border-color 0.12s;
+}
+.demo-account:last-child { margin-bottom: 0; }
+.demo-account:hover { border-color: var(--cds-interactive); }
+.demo-account__badge {
+  display: inline-flex; align-items: center; padding: 3px 8px;
+  border-radius: 20px; font-size: 10px; font-weight: 700;
+  white-space: nowrap; flex-shrink: 0;
+}
+.demo-account__badge.student { background: rgba(66,190,101,0.15); color: #42be65; border: 1px solid rgba(66,190,101,0.3); }
+.demo-account__badge.officer { background: rgba(15,98,254,0.15); color: #78a9ff; border: 1px solid rgba(15,98,254,0.3); }
+.demo-account__info { flex: 1; min-width: 0; }
+.demo-account__email { font-size: 12px; font-weight: 600; color: var(--cds-text-primary); }
+.demo-account__pass  { font-size: 11px; color: var(--cds-text-secondary); margin: 2px 0; }
+.demo-account__pass code { color: #78a9ff; background: rgba(15,98,254,0.1); padding: 1px 4px; border-radius: 3px; font-size: 11px; }
+.demo-account__desc  { font-size: 11px; color: var(--cds-text-placeholder); line-height: 1.4; margin-top: 3px; }
+.demo-account__fill  { font-size: 12px; color: var(--cds-link-primary); flex-shrink: 0; align-self: center; }
+
+/* Quick demo buttons under form */
+.demo-quick {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid var(--cds-border-subtle);
+}
+.demo-quick__label { font-size: 12px; color: var(--cds-text-placeholder); }
+.demo-quick__btn {
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--cds-border-subtle); background: var(--cds-layer);
+  color: var(--cds-text-secondary); cursor: pointer; font-family: inherit;
+  transition: all 0.12s;
+}
+.demo-quick__btn:hover { border-color: var(--cds-support-success); color: #42be65; }
+.demo-quick__btn.officer:hover { border-color: var(--cds-interactive); color: #78a9ff; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .login-shell { flex-direction: column; }
+  .login-brand { width: 100%; min-width: unset; padding: 24px; }
+  .demo-box { margin-top: 16px; }
+}
+

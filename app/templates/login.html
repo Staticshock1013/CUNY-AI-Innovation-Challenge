@@ -3,37 +3,108 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>CUNY ClubHub — Login</title>
+  <title>Log In — CUNY ClubHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/@carbon/styles@1/css/styles.css"/>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
 </head>
-<body class="auth-body">
-  <div class="auth-card">
-    <div class="auth-logo">
-      <div class="logo-icon-lg">
-        <svg viewBox="0 0 40 40" fill="none">
-          <rect width="40" height="40" rx="8" fill="#1a3a6b"/>
-          <path d="M20 8L8 16v12l12 8 12-8V16L20 8z" stroke="#fff" stroke-width="2" fill="none"/>
-          <path d="M14 20h12M20 14v12" stroke="#fff" stroke-width="2"/>
-        </svg>
+<body class="cds--g100 auth-body">
+
+<div class="login-shell">
+
+  <!-- Left brand -->
+  <div class="login-brand">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect width="48" height="48" rx="10" fill="#0f62fe"/>
+      <path d="M24 8L8 18v16l16 10 16-10V18L24 8z" stroke="#fff" stroke-width="2" fill="none"/>
+      <path d="M16 26h16M24 18v16" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <h1 class="login-brand-name">CUNY ClubHub</h1>
+    <p class="login-brand-tag">Your Campus, Connected.</p>
+
+    <!-- Demo credentials box -->
+    <div class="demo-box">
+      <div class="demo-box__title">🎯 Demo Accounts</div>
+      <div class="demo-account" onclick="fillLogin('student@bmcc.cuny.edu','Demo1234')">
+        <div class="demo-account__badge student">🎓 Student</div>
+        <div class="demo-account__info">
+          <div class="demo-account__email">student@bmcc.cuny.edu</div>
+          <div class="demo-account__pass">Password: <code>Demo1234</code></div>
+          <div class="demo-account__desc">Denzell Roberts · BMCC · AI recommendations, events, clubs</div>
+        </div>
+        <div class="demo-account__fill">Use →</div>
       </div>
-      <div class="auth-brand">CUNY ClubHub</div>
-      <div class="auth-tagline">Your Campus, Connected.</div>
-    </div>
-    <form method="POST" class="auth-form">
-      <div class="form-group">
-        <label>CUNY Email</label>
-        <input class="form-input" type="email" name="email" placeholder="you@bmcc.cuny.edu" required/>
+      <div class="demo-account" onclick="fillLogin('officer@bmcc.cuny.edu','Demo1234')">
+        <div class="demo-account__badge officer">🛡️ Officer</div>
+        <div class="demo-account__info">
+          <div class="demo-account__email">officer@bmcc.cuny.edu</div>
+          <div class="demo-account__pass">Password: <code>Demo1234</code></div>
+          <div class="demo-account__desc">Jamar G. · BMCC · Officer tools, flyer upload, analytics</div>
+        </div>
+        <div class="demo-account__fill">Use →</div>
       </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input class="form-input" type="password" name="password" placeholder="••••••••" required/>
-      </div>
-      <button class="btn btn-primary btn-block" type="submit">Log In</button>
-    </form>
-    <div class="auth-footer">
-      Don't have an account? <a href="{{ url_for('auth.register') }}">Create Account</a>
     </div>
   </div>
+
+  <!-- Right form -->
+  <div class="login-form-panel">
+    <div class="onboard-card">
+      <h2 class="onboard-card__title">Welcome back</h2>
+      <p class="onboard-card__sub">Log in to your CUNY ClubHub account.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="onboard-alert onboard-alert--{{ category }}" style="margin-bottom:16px">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" id="loginForm">
+        <div class="form-group">
+          <label class="form-label">CUNY Email</label>
+          <input class="form-input" type="email" name="email" id="loginEmail"
+                 placeholder="you@bmcc.cuny.edu" required autofocus/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" name="password" id="loginPassword"
+                 placeholder="••••••••" required/>
+        </div>
+        <button class="btn-primary btn-block" type="submit" style="margin-top:8px">
+          Log In →
+        </button>
+      </form>
+
+      <!-- Quick-fill demo buttons -->
+      <div class="demo-quick">
+        <span class="demo-quick__label">Quick demo login:</span>
+        <button class="demo-quick__btn" type="button" onclick="submitDemo('student@bmcc.cuny.edu','Demo1234')">
+          🎓 Student
+        </button>
+        <button class="demo-quick__btn officer" type="button" onclick="submitDemo('officer@bmcc.cuny.edu','Demo1234')">
+          🛡️ Officer
+        </button>
+      </div>
+
+      <div class="onboard-footer-link">
+        Don't have an account? <a href="{{ url_for('auth.register') }}">Create Account</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fillLogin(email, password) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginPassword').value = password;
+    document.getElementById('loginEmail').focus();
+  }
+  function submitDemo(email, password) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginPassword').value = password;
+    document.getElementById('loginForm').submit();
+  }
+</script>
+
 </body>
 </html>

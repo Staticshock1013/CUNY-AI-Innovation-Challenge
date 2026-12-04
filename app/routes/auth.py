@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, redirect, url_for, request, session, flash
-from app.data import CURRENT_USER, CLUBS
+from app.data import CURRENT_USER, CLUBS, DEMO_ACCOUNTS
 
 auth = Blueprint("auth", __name__)
 
@@ -14,8 +14,17 @@ def _unread():
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        session["user"] = CURRENT_USER
-        return redirect(url_for("main.index"))
+        email    = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        account  = DEMO_ACCOUNTS.get(email)
+        if account and account["password"] == password:
+            # Strip internal password field before storing in session
+            user = {k: v for k, v in account.items() if k != "password"}
+            session["user"] = user
+            if user.get("is_officer"):
+                return redirect(url_for("main.officer_tools"))
+            return redirect(url_for("main.index"))
+        flash("Invalid email or password. Try a demo account below.", "error")
     return render_template("login.html")
 
 @auth.route("/logout")

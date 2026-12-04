@@ -161,13 +161,40 @@ NOTIFICATIONS = [
     },
 ]
 
-CURRENT_USER = {
-    "name": "Denzell R.",
-    "initials": "DR",
-    "campus": "BMCC",
-    "role": "Student",
-    "clubs_count": 3,
-    "events_count": 18,
-    "joined_clubs": [1, 2],
-    "rsvped_events": [1],
+# ── Demo accounts ────────────────────────────────────────────────────────────
+
+DEMO_ACCOUNTS = {
+    "student@bmcc.cuny.edu": {
+        "name": "Denzell Roberts",
+        "initials": "DR",
+        "email": "student@bmcc.cuny.edu",
+        "password": "Demo1234",
+        "campus": "BMCC",
+        "role": "Student",
+        "is_officer": False,
+        "managed_club": None,
+        "events_count": 18,
+        "joined_clubs": [1, 2],
+        "rsvped_events": [1],
+    },
+    "officer@bmcc.cuny.edu": {
+        "name": "Jamar G.",
+        "initials": "JG",
+        "email": "officer@bmcc.cuny.edu",
+        "password": "Demo1234",
+        "campus": "BMCC",
+        "role": "Officer",
+        "is_officer": True,
+        "managed_club": {
+            "name": "AI Innovation Society",
+            "category": "Technology",
+            "description": "Building AI-powered tools for CUNY students.",
+        },
+        "events_count": 6,
+        "joined_clubs": [2],
+        "rsvped_events": [],
+    },
 }
+
+# Default fallback (used by existing fixtures that import CURRENT_USER)
+CURRENT_USER = DEMO_ACCOUNTS["student@bmcc.cuny.edu"]
