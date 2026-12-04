@@ -12,13 +12,13 @@ The skill is project-scoped and committed with the repository so the same Carbon
 
 ## Current status
 
-Carbon MCP is intentionally disabled for this project. The Carbon Builder skill remains under `.opencode/skills/carbon-builder/` as a static reference and is not auto-invoked.
+Carbon MCP is enabled in `opencode.json` and is available to OpenCode once the server is authenticated (see below). The Carbon Builder skill also remains under `.opencode/skills/carbon-builder/` as a static reference.
 
-Carbon design work now uses the public Carbon GitHub repository, Storybook, and the locally vendored assets under `app/static/vendor/carbon/`.
+The app itself does not depend on the MCP server or IBMid at runtime: Carbon design work uses the locally vendored assets under `app/static/vendor/carbon/`.
 
-## Authentication (optional)
+## Authentication
 
-If Carbon MCP is re-enabled later, it requires an IBMid sign-in.
+Carbon MCP requires an IBMid sign-in. The server is not required for builds or tests.
 
 If you do not have an IBMid, create one first at:
 

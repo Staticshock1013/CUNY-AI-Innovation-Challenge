@@ -44,7 +44,7 @@ CUNY ClubHub is an AI-powered college club management and event discovery platfo
 - Google Calendar links and `.ics` downloads must remain functional without external credentials.
 - Keep the UI responsive and accessible.
 - For Carbon component, usage, or accessibility work, use the vendored Carbon Web Components and consult `docs/CARBON_MCP.md`.
-- Carbon MCP is disabled; do not depend on the hosted MCP server for builds or tests.
+- Carbon MCP is configured in `opencode.json` (`https://mcp.carbondesignsystem.com/mcp`); sign in via `/mcps` with an IBMid. Do not make builds or tests depend on the hosted MCP server.
 - Do not add a Carbon runtime dependency or convert the Flask/Jinja frontend to React unless explicitly requested.
 
 ## Do Not
