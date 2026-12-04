@@ -4,7 +4,7 @@
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-# 38 passed
+# 42 passed
 ```
 
 Coverage run:
@@ -18,6 +18,7 @@ Coverage run:
 | Area | Examples |
 |---|---|
 | Campus selection | 19 undergraduate campuses, 6 clubs each, picker markup, persistence, validation, safe redirects, campus filtering |
+| Copy and grammar | Pluralization, normalized club names, readable AI reasons, UTF-8 file integrity |
 | Authentication | Anonymous redirect, login/logout, bad password, registration without email, short password, duplicate username |
 | Authorization | Member blocked from officer event/announcement/tools/analytics; officer access allowed |
 | Clubs | Join/leave, membership persistence, last-officer protection |

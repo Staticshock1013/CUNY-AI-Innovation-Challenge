@@ -43,7 +43,7 @@ CUNY_CLUB_NAMES: dict[str, list[str]] = {
         "Badminton Club",
     ],
     "CCNY": [
-        "ACM Association for Computing Machinery",
+        "Association for Computing Machinery (ACM)",
         "American Institute of Architecture Students",
         "American Institute of Chemical Engineers",
         "American Society of Civil Engineers CCNY Student Chapter",
@@ -131,7 +131,7 @@ CUNY_CLUB_NAMES: dict[str, list[str]] = {
         "Macaulay Business Club",
     ],
     "MEDGAR": [
-        "Association for Computer Machinery (ACM)",
+        "Association for Computing Machinery (ACM)",
         "Caribbean Village",
         "Creative Soul Art Club",
         "Entrepreneurship & Technology Club",

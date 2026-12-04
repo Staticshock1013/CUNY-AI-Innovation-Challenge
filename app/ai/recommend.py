@@ -59,6 +59,88 @@ CATEGORY_TERMS = {
 }
 
 
+DISPLAY_LABELS = {
+    "ai": "AI",
+    "artificial": "AI",
+    "intelligence": "AI",
+    "ml": "machine learning",
+    "machine": "machine learning",
+    "learn": "machine learning",
+    "data": "data",
+    "computer": "computing",
+    "comput": "computing",
+    "computing": "computing",
+    "software": "software",
+    "program": "programming",
+    "coding": "coding",
+    "hackathon": "hackathons",
+    "finance": "finance",
+    "financial": "finance",
+    "business": "business",
+    "busines": "business",
+    "economic": "economics",
+    "invest": "investing",
+    "trad": "trading",
+    "market": "marketing",
+    "photo": "photography",
+    "photograph": "photography",
+    "photography": "photography",
+    "art": "the arts",
+    "design": "design",
+    "music": "music",
+    "film": "film",
+    "theater": "theater",
+    "theatre": "theater",
+    "writing": "writing",
+    "writ": "writing",
+    "book": "books",
+    "anime": "anime",
+    "gam": "gaming",
+    "sport": "sports",
+    "health": "health",
+    "wellnes": "wellness",
+    "fitness": "fitness",
+    "fitnes": "fitness",
+    "nurs": "nursing",
+    "environment": "the environment",
+    "sustainabil": "sustainability",
+    "volunteer": "volunteering",
+    "leadership": "leadership",
+    "mentorship": "mentorship",
+    "research": "research",
+    "robotic": "robotics",
+    "cybersecurity": "cybersecurity",
+    "culture": "culture",
+    "history": "history",
+    "language": "languages",
+    "psychology": "psychology",
+    "science": "science",
+    "engineer": "engineering",
+    "community": None,
+    "student": None,
+    "technology": None,
+}
+
+
+def _display_labels(tokens) -> list[str]:
+    labels: list[str] = []
+    for token in sorted(tokens):
+        label = DISPLAY_LABELS.get(token)
+        if label and label not in labels:
+            labels.append(label)
+    return labels
+
+
+def _human_list(items: list[str]) -> str:
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} and {items[1]}"
+    return ", ".join(items[:-1]) + f", and {items[-1]}"
+
+
 def _stem(word: str) -> str:
     for suffix in ("ing", "ers", "ies", "ed", "es", "s"):
         if len(word) > len(suffix) + 3 and word.endswith(suffix):
@@ -198,28 +280,43 @@ def recommend_for_user(user, clubs, top_n: int = 6, now: datetime | None = None)
         score = max(0.05, min(0.99, score))
         reasons: list[str] = []
 
-        overlap_terms = [
-            token for token in (interest_tokens & set(document))
-            if token not in {"technology", "community", "student"}
-        ]
-        if overlap_terms:
-            readable = ", ".join(sorted(overlap_terms)[:4])
+        display_labels = _display_labels(interest_tokens & set(document))
+        if display_labels:
+            readable = _human_list(display_labels[:4])
             reasons.append(f"Matches your interests in {readable}.")
         elif query and semantic > 0.15:
             reasons.append("The club's description and activities are semantically close to your interests.")
         else:
-            reasons.append(f"Explore {club.category.lower()} communities and see whether the club fits your goals.")
+            reasons.append(
+                f"Explore communities in {club.category} to see whether this club fits your goals."
+            )
 
         if schedule.status == "FIT":
             reasons.append(f"Meets {club.meeting_label}, which fits inside your availability.")
         elif schedule.status == "PARTIAL":
-            reasons.append(f"Meets {club.meeting_label}; {schedule.conflict_minutes} minutes fall outside your availability.")
+            minutes_label = "minute" if schedule.conflict_minutes == 1 else "minutes"
+            reasons.append(
+                f"Meets {club.meeting_label}; {schedule.conflict_minutes} {minutes_label} fall outside your availability."
+            )
         elif schedule.status == "NOT_SET":
-            reasons.append("Add availability to sharpen your schedule match.")
+            reasons.append("Add your availability to improve your schedule match.")
         else:
             reasons.append(f"Meets {club.meeting_label}, outside your saved availability.")
 
-        reasons.append(f"Weekly time commitment is about {max(1, round((club.meeting_end.hour * 60 + club.meeting_end.minute - club.meeting_start.hour * 60 - club.meeting_start.minute) / 60))} hours.")
+        hours = max(
+            1,
+            round(
+                (
+                    club.meeting_end.hour * 60
+                    + club.meeting_end.minute
+                    - club.meeting_start.hour * 60
+                    - club.meeting_start.minute
+                )
+                / 60
+            ),
+        )
+        hour_label = "hour" if hours == 1 else "hours"
+        reasons.append(f"Weekly time commitment is about {hours} {hour_label}.")
 
         results.append(
             Recommendation(

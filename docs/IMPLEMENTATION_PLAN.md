@@ -46,7 +46,7 @@
 - [x] Club health analytics
 
 ### Quality
-- [x] 38 pytest tests covering auth, roles, clubs, events, RSVP, notifications, calendar, OCR, recommendations, schedule, analytics, and flyer review
+- [x] 42 pytest tests covering auth, roles, clubs, events, RSVP, notifications, calendar, OCR, recommendations, schedule, analytics, and flyer review
 - [x] Sample flyer fixture
 - [x] Documentation refreshed for Flask/SQLite/custom design
 
@@ -73,7 +73,15 @@
 - [x] Added 19 undergraduate CUNY colleges plus All CUNY.
 - [x] Added Carbon-aligned searchable campus dropdown with keyboard and mobile support.
 - [x] Persisted campus selection to user preferences with safe SQLite schema upgrade.
-- [x] Filtered dashboard, Discover, recommendations, and events by selected campus.
-- [x] Seeded 6 curated clubs for every undergraduate college (114 total).
+- [x] Filtered the dashboard, Discover, recommendations, and events by selected campus.
+- [x] Seeded six curated clubs for every undergraduate college (114 total).
 - [x] Added campus officer/member demo accounts, campus events, and announcements.
 - [x] Added campus selection and seed-data tests.
+
+### Copy and grammar pass (2026-12-04)
+- [x] Corrected in-app labels, flash messages, and empty states.
+- [x] Added pluralization for dynamic counts.
+- [x] Rewrote AI recommendation explanations for natural language.
+- [x] Normalized display names for directory-sourced clubs while preserving source notes.
+- [x] Repaired documentation encoding and grammar issues.
+- [x] Added copy/pluralization/UTF-8 tests.

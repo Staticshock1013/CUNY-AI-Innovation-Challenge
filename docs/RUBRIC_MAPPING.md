@@ -20,5 +20,5 @@
 | Analytics | Club health + category coverage | `app/ai/analytics.py`, `app/templates/analytics.html` |
 | Responsive design | Desktop sidebar + mobile bottom nav, CSS breakpoints | `app/static/css/styles.css` |
 | Accessibility | Labels, focus states, ARIA errors, reduced motion | Templates + CSS |
-| Testing | 26 pytest tests, 78% coverage | `tests/` |
+| Testing | 42 pytest tests, including copy and UTF-8 checks | `tests/` |
 | Documentation | Architecture, API, design, security, demo, test report | `docs/` |

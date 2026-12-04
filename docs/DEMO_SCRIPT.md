@@ -14,13 +14,13 @@
 
 1. Open the login page.
 2. Click the **member** demo account, then **Sign in**.
-3. Point out the username/password model: no email verification is required.
+3. Point out the username/password model: no email address is required to sign in.
 
 ## 2. CUNY campus picker (30 seconds)
 
 1. Click the **Campus** dropdown in the topbar.
 2. Search for a college, for example **Hunter**, and select it.
-3. Show the dashboard and Discover filter to Hunter clubs.
+3. Show how the dashboard and Discover filter to Hunter clubs.
 4. Reopen the picker and choose **All CUNY** to show cross-campus content.
 5. Reload the page to prove the selection persists.
 

@@ -23,7 +23,7 @@ No Java, Maven, Spring, PostgreSQL, or separate AI microservice is required.
 - Username + password registration and login; no email is required to create an account.
 - Carbon-aligned, searchable CUNY college picker in the topbar with 19 undergraduate colleges plus an All CUNY view.
 - Selected college persists to the user profile and filters dashboard recommendations, Discover, and events.
-- 6 curated demo clubs for every undergraduate CUNY college (114 total), sourced from the CUNY Student Organizations Directory.
+- Six curated demo clubs for every undergraduate CUNY college (114 total), sourced from the CUNY Student Organizations Directory.
 - Per-club roles: every account can be a **Member** of one club and an **Officer** of another.
 - Officer-only event creation, announcements, roster management, outbox, and analytics.
 - Instant club joining, member rosters, role promotion/demotion, and event RSVPs.
@@ -39,7 +39,7 @@ No Java, Maven, Spring, PostgreSQL, or separate AI microservice is required.
 - SMS primary notification preferences with optional event-only calendar email.
 - Google Calendar links and `.ics` downloads work without any external API.
 - Simulated SMS/calendar delivery outbox; a Twilio sender can be enabled with environment variables.
-- Responsive desktop + mobile UI matching the CUNY ClubHub reference designs.
+- Responsive desktop and mobile UI matching the CUNY ClubHub reference designs.
 - Accessible forms, keyboard navigation, focus states, ARIA errors, reduced-motion support.
 
 ## Quick Start (Windows)
@@ -112,7 +112,7 @@ Copy `.env.example` to `.env` for local overrides. Never commit `.env`.
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Current suite: **38 passed** (auth, roles, campus selection/filtering, clubs, events, RSVPs, notifications, calendar, OCR, recommendations, schedule, analytics, flyer review flow).
+Current suite: **42 passed** (auth, roles, campus selection/filtering, copy/pluralization, clubs, events, RSVPs, notifications, calendar, OCR, recommendations, schedule, analytics, flyer review flow).
 
 ## Project structure
 

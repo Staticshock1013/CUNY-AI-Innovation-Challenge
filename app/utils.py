@@ -71,3 +71,16 @@ def safe_next_url(value: str | None) -> str:
     if not value or not value.startswith("/") or value.startswith("//"):
         return "/"
     return value
+
+
+def pluralize(count: int, singular: str, plural: str | None = None) -> str:
+    """Return the singular or plural noun for a count."""
+    if count == 1:
+        return singular
+    if plural is not None:
+        return plural
+    if singular.endswith(("s", "x", "z", "ch", "sh")):
+        return f"{singular}es"
+    if singular.endswith("y") and len(singular) > 1 and singular[-2].lower() not in "aeiou":
+        return f"{singular[:-1]}ies"
+    return f"{singular}s"

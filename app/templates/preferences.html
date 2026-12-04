@@ -40,7 +40,7 @@
         <label class="field">
           <span class="field-label">CUNY college</span>
           {{ form.campus(class_="input") }}
-          <span class="field-hint">This also sets the campus used across dashboard, Discover, and events.</span>
+          <span class="field-hint">This also sets the campus used across the dashboard, Discover, and events.</span>
         </label>
       </div>
       <div class="form-actions">
@@ -91,7 +91,13 @@
     </section>
     <section class="rail-card">
       <div class="rail-head">{{ icon('shield', 18) }} <h3>Role</h3></div>
-      <p class="rail-copy">{{ 'You can manage events and announcements for ' + officer_club_count|string + ' club(s).' if officer_club_count else 'Join a club to participate. Club officers can create events and post announcements.' }}</p>
+      <p class="rail-copy">
+        {% if officer_club_count %}
+        You can manage events and announcements for {{ officer_club_count }} {{ officer_club_count|pluralize('club') }}.
+        {% else %}
+        Join a club to participate. Club officers can create events and post announcements.
+        {% endif %}
+      </p>
       {% if officer_club_count %}<a class="button button-soft button-block" href="{{ url_for('officer.tools') }}">Open officer tools</a>{% endif %}
     </section>
   </aside>

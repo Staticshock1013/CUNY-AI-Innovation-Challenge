@@ -81,11 +81,12 @@ The topbar campus selector follows the Carbon Dropdown anatomy while retaining t
 - Alphabetical options; selected option uses a checkmark.
 - No decorative icons inside options.
 - Scrollable menu with a search/filter field for the 19 undergraduate colleges.
-- “All CUNY colleges” option for cross-campus browsing.
+- "All CUNY colleges" option for cross-campus browsing.
 - Short labels in the menu; full college names are available to assistive technology and tooltips.
 - Desktop menu is anchored to the field; mobile menu becomes a fixed sheet.
 - Keyboard support: Enter/Space/Down opens, Up/Down navigates, Home/End jumps, Enter selects, Esc closes, Tab closes.
 - Focus returns to the trigger after closing.
 - Native `<noscript>` select fallback.
 
-The rest of the application keeps the existing navy/blue CUNY ClubHub theme; only the dropdown behavior and styling align to Carbon.
+The rest of the application keeps the existing navy/blue CUNY ClubHub theme; only the dropdown behavior and styling align with Carbon.
+

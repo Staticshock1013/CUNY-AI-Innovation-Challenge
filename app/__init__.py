@@ -13,7 +13,7 @@ from .cuny import ALL_CAMPUS, campus_label, campus_options
 from .extensions import csrf, db, login_manager, migrate
 from .models import Club, Notification
 from .schema import ensure_campus_column
-from .utils import day_label, format_date, format_datetime, format_time, is_htmx, relative_time
+from .utils import day_label, format_date, format_datetime, format_time, is_htmx, pluralize, relative_time
 
 
 def create_app(config_object: type[Config] | None = None) -> Flask:
@@ -65,6 +65,10 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
     @app.template_filter("day")
     def _day_filter(value):
         return day_label(value)
+
+    @app.template_filter("pluralize")
+    def _pluralize_filter(value, singular, plural=None):
+        return pluralize(int(value or 0), singular, plural)
 
     from .events.calendar import google_calendar_url
 

@@ -33,6 +33,10 @@ def _minutes(value: time) -> int:
     return value.hour * 60 + value.minute
 
 
+def _minutes_label(value: int) -> str:
+    return "minute" if value == 1 else "minutes"
+
+
 def _merge(intervals: Iterable[tuple[int, int]]) -> list[tuple[int, int]]:
     ordered = sorted(intervals)
     merged: list[tuple[int, int]] = []
@@ -90,7 +94,7 @@ def evaluate_interval(start: datetime, end: datetime, windows) -> ScheduleResult
             round(overlap / duration, 2),
             overlap,
             conflict,
-            f"This event overlaps your availability by {overlap} minutes, with {conflict} minutes outside it.",
+            f"This event overlaps your availability by {overlap} {_minutes_label(overlap)}, with {conflict} {_minutes_label(conflict)} outside it.",
         )
     return ScheduleResult(
         CONFLICT,
@@ -108,7 +112,7 @@ def evaluate_weekly(day_of_week: int, start: time, end: time, windows) -> Schedu
             0.45,
             0,
             max(1, _minutes(end) - _minutes(start)),
-            "Add availability to see whether the club meeting time fits.",
+            "Add your availability to see whether the club meeting time fits.",
         )
     start_dt = datetime.combine(date.today(), start)
     end_dt = datetime.combine(date.today(), end)

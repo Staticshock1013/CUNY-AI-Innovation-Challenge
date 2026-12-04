@@ -242,7 +242,7 @@ def seed_demo(force: bool = False) -> bool:
             Announcement(
                 club_id=club.id,
                 title=f"Welcome to {club.name}",
-                body=f"Follow this club to hear about meetings, events, and opportunities at {campus_full_name(campus)}.",
+                body=f"Join this club to hear about meetings, events, and opportunities at {campus_full_name(campus)}.",
                 author_id=data["officer"].id,
             )
         )

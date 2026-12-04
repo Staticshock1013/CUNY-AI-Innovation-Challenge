@@ -160,7 +160,7 @@ def leave(club_id: int):
     if not membership:
         message, tone = "You are not a member of this club.", "info"
     elif membership.role == ROLE_OFFICER:
-        message, tone = "Officers cannot leave a club while they are responsible for it.", "error"
+        message, tone = "Officers cannot leave a club while they are serving as an officer.", "error"
     else:
         db.session.delete(membership)
         db.session.commit()

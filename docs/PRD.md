@@ -28,7 +28,7 @@ Club information is scattered across flyers, emails, and campus websites. Studen
 
 ### Accounts
 - Unique username + password; no email required for login.
-- CUNY college preference stored on the user profile.
+- The selected CUNY college is stored on the user profile.
 - Case-insensitive username uniqueness.
 - Optional display name, phone, and calendar email.
 - Per-club Member/Officer roles.

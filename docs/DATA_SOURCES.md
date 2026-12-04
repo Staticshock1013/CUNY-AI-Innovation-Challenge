@@ -17,7 +17,7 @@ Graduate and professional schools in the directory are excluded from the campus 
 
 ## Seed dataset
 
-`app/seed_data/cuny_clubs.py` contains the selected names. Duplicate directory rows and obvious typos are normalized for display. Descriptions, meeting schedules, locations, categories, emoji, and artwork are generated demo data because the directory does not provide those fields.
+`app/seed_data/cuny_clubs.py` contains the selected names. Duplicate directory rows and obvious typos are normalized for display. Descriptions, meeting schedules, locations, categories, emojis, and artwork are generated demo data because the directory does not provide those fields.
 
 ### BMCC requirement
 
@@ -26,9 +26,16 @@ The BMCC demo includes the requested clubs:
 - Business and Entrepreneurship Club — directory source name: “Business & Entrepreneur Club”
 - Economics, Equality and Environment Academic Club
 - Anime Club
-- Computer Programming Club — directory source: “Computer Programing”
+- Computer Programming Club — directory source spelling normalized for display
 - Photography Club
 - FinTech and Innovation Society
+
+### Display-name normalization
+
+- CCNY's directory entry "ACM Association for Computing Machinery" and Medgar Evers College's "Association for Computer Machinery (ACM)" are both displayed as "Association for Computing Machinery (ACM)".
+- BMCC's computer club is displayed as "Computer Programming Club" from a misspelled directory source.
+- Guttman's media club is displayed as "Guttman Media Club" from a misspelled directory source.
+- The BMCC business club is displayed as the requested "Business and Entrepreneurship Club"; the directory source is "Business & Entrepreneur Club".
 
 ### Six demo clubs per college
 
@@ -38,7 +45,7 @@ The BMCC demo includes the requested clubs:
 | Baruch College | Accounting Society; Actuarial Society; Alternative Investment Club; American Marketing Association; Archery Club; Association for Information Systems |
 | Bronx Community College | African Student Association; BCC Student Government Association; Hip Hop Club; Muslim Student Association; Phi Theta Kappa; Spoken Word Club |
 | Brooklyn College | Accounting Society; American Sign Language Club; American Medical Students Association; Anime and Manga Corps; Anthropology Club; Badminton Club |
-| The City College of New York | ACM Association for Computing Machinery; American Institute of Architecture Students; American Institute of Chemical Engineers; American Society of Civil Engineers CCNY Student Chapter; Arab Student Association of CCNY; Association for Ethnic Minority Issues |
+| The City College of New York | Association for Computing Machinery (ACM); American Institute of Architecture Students; American Institute of Chemical Engineers; American Society of Civil Engineers CCNY Student Chapter; Arab Student Association of CCNY; Association for Ethnic Minority Issues |
 | New York City College of Technology | American Society of Civil Engineers; American Society of Mechanical Engineers; Bangladesh Student Association; City Tech Pride Club; Data Science and Technology Innovation Club; Economics Club |
 | College of Staten Island | African International Club; ALPFA CSI; Asian American Pacific Islander Club; Black Student Union; Japanese Visual Cultural Club; League of Historians |
 | Guttman Community College | Abilities Club; Gaming Grizzlies; Guttman Media Club; Muslim Student Association; Phi Theta Kappa Honor Society; Stonewall LGBTQ+ Club |
@@ -49,7 +56,7 @@ The BMCC demo includes the requested clubs:
 | LaGuardia Community College | Entrepreneur Club; Film Club; International Students Club; Nutrition & Culinary Management Club; STEM Club; Theatre Club |
 | Lehman College | African Students Association; Afrobeats Dance Club; Anime & Storytelling Club; Dance Ensemble; Film & Theatre Club; Hana Maru Club |
 | Macaulay Honors College | Book Club; Chamber Music Society; Chess Club; Comedy Collective; D&D Guild; Macaulay Business Club |
-| Medgar Evers College | Association for Computer Machinery (ACM); Caribbean Village; Creative Soul Art Club; Entrepreneurship & Technology Club; Haitian American Student Association; MEC Allstars Dance Team |
+| Medgar Evers College | Association for Computing Machinery (ACM); Caribbean Village; Creative Soul Art Club; Entrepreneurship & Technology Club; Haitian American Student Association; MEC Allstars Dance Team |
 | Queens College | Anime Club; Arabian Club; Ascend Queens College Chapter; Business and Liberal Arts Student Association; Caribbean Student Association; Ceramics Club |
 | Queensborough Community College | Art and Design Development Club; Bangladesh Student Association; Chemistry Club; Creative Writing Club; Criminal Justice Club; Health Sciences Student Club |
 | York College | CUNY Coalition for Students with Disabilities at York College; Muslim Student Organization; National Association of Black Accountants; York College Music Club; York College Nursing Club; York Student Occupational Therapy Association |

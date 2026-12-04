@@ -16,9 +16,9 @@
     </div>
     <div class="hero-bottom">
       <span class="hero-campus">{{ icon('building', 14) }} {{ selected_campus_label }}</span>
-      <span class="hero-mini-stat">{{ my_clubs_count }} clubs</span>
-      <span class="hero-mini-stat">{{ upcoming_events|length }} events</span>
-      <span class="hero-mini-stat">{{ recommendations|length }} matches</span>
+      <span class="hero-mini-stat">{{ my_clubs_count }} {{ my_clubs_count|pluralize('club') }}</span>
+      <span class="hero-mini-stat">{{ upcoming_events|length }} {{ upcoming_events|length|pluralize('event') }}</span>
+      <span class="hero-mini-stat">{{ recommendations|length }} {{ recommendations|length|pluralize('match') }}</span>
     </div>
   </div>
   <div class="hero-art" aria-hidden="true">
