@@ -29,6 +29,9 @@ CUNY ClubHub is an AI-powered college club management and event discovery platfo
 - Templates use Jinja2 + HTMX; no JavaScript framework
 - Authentication: username/password only; email is never required for login
 - Roles are **per club**: `MEMBER` and `OFFICER`
+- Campus codes live in `app/cuny.py`; the selected campus is stored on `UserPreference.campus`
+- Campus picker selection filters dashboard, Discover, recommendations, and events
+- Demo club names come from `app/seed_data/cuny_clubs.py` and CUNY directory data
 
 ## Architecture Rules
 

@@ -7,6 +7,7 @@
     <p class="eyebrow">{{ icon('compass', 14) }} Discover</p>
     <h1>{{ 'My clubs' if only_mine else 'Discover clubs' }}</h1>
     <p>Connect with communities matched to your interests, availability, and goals.</p>
+    <span class="campus-context-chip">{{ icon('building', 14) }} {{ selected_campus_full_name }}</span>
   </div>
   <a class="button button-primary" href="{{ url_for('clubs.create') }}">{{ icon('plus', 17) }} Create a club</a>
 </div>
@@ -25,11 +26,6 @@
       <option value="{{ item }}" {{ 'selected' if selected_category == item }}>{{ item }}</option>
       {% endfor %}
     </select>
-    <select name="campus" aria-label="Campus">
-      {% for item in ['BMCC', 'Baruch', 'Hunter', 'City Tech', 'Queens'] %}
-      <option value="{{ item }}" {{ 'selected' if selected_campus == item }}>{{ item }}</option>
-      {% endfor %}
-    </select>
     <select name="sort" aria-label="Sort">
       <option value="match" {{ 'selected' if sort == 'match' }}>Best match</option>
       <option value="name" {{ 'selected' if sort == 'name' }}>Name A–Z</option>
@@ -39,15 +35,15 @@
     {% if only_mine %}<input type="hidden" name="my" value="1">{% endif %}
   </form>
   <div class="view-switch">
-    <a class="view-chip {{ 'is-active' if not only_mine }}" href="{{ url_for('main.discover', campus=selected_campus) }}">All clubs</a>
-    <a class="view-chip {{ 'is-active' if only_mine }}" href="{{ url_for('main.discover', campus=selected_campus, my='1') }}">My clubs</a>
+    <a class="view-chip {{ 'is-active' if not only_mine }}" href="{{ url_for('main.discover') }}">All clubs</a>
+    <a class="view-chip {{ 'is-active' if only_mine }}" href="{{ url_for('main.discover', my='1') }}">My clubs</a>
   </div>
 </div>
 
 <div class="category-chips">
-  <a class="chip {{ 'is-active' if not selected_category }}" href="{{ url_for('main.discover', q=query, campus=selected_campus, sort=sort) }}">All</a>
+  <a class="chip {{ 'is-active' if not selected_category }}" href="{{ url_for('main.discover', q=query, sort=sort) }}">All</a>
   {% for item in categories[:8] %}
-  <a class="chip {{ 'is-active' if selected_category == item }}" href="{{ url_for('main.discover', q=query, category=item, campus=selected_campus, sort=sort) }}">{{ item }}</a>
+  <a class="chip {{ 'is-active' if selected_category == item }}" href="{{ url_for('main.discover', q=query, category=item, sort=sort) }}">{{ item }}</a>
   {% endfor %}
 </div>
 

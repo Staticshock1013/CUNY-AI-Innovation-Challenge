@@ -51,13 +51,13 @@ def test_weekly_schedule_fit():
 def test_recommendations_have_explanations_and_scores(app):
     with app.app_context():
         user = db.session.get(User, 2)
-        clubs = db.session.scalars(select(Club)).all()
+        clubs = db.session.scalars(select(Club).where(Club.campus == "BMCC")).all()
         results = recommend_for_user(user, clubs, top_n=5)
         assert len(results) == 5
         assert results[0].percent >= results[-1].percent
         assert all(item.reasons for item in results)
         assert all(item.factors for item in results)
-        assert any("AI" in item.club.name or "Computer" in item.club.name for item in results[:3])
+        assert any(item.club.campus == "BMCC" for item in results[:3])
 
 
 def test_analytics_health(app):

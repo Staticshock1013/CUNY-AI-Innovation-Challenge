@@ -4,13 +4,15 @@ from datetime import datetime
 from pathlib import Path
 
 import click
-from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from sqlalchemy import func, select
 
 from .config import Config
+from .cuny import ALL_CAMPUS, campus_label, campus_options
 from .extensions import csrf, db, login_manager, migrate
 from .models import Club, Notification
+from .schema import ensure_campus_column
 from .utils import day_label, format_date, format_datetime, format_time, is_htmx, relative_time
 
 
@@ -76,6 +78,11 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
             "officer_club_count": 0,
             "nav_clubs": [],
             "current_year": datetime.now().year,
+            "selected_campus": "BMCC",
+            "selected_campus_label": "BMCC",
+            "selected_campus_full_name": "Borough of Manhattan Community College",
+            "campus_options": campus_options(),
+            "all_campus_code": ALL_CAMPUS,
         }
         if current_user.is_authenticated:
             unread = db.session.scalar(
@@ -94,6 +101,15 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
                     "officer_club_count": len(current_user.officer_club_ids),
                     "nav_clubs": clubs,
                     "current_year": datetime.now().year,
+                    "selected_campus": (current_user.preferences.campus or "BMCC") if current_user.preferences else "BMCC",
+                    "selected_campus_label": campus_label(
+                        (current_user.preferences.campus or "BMCC") if current_user.preferences else "BMCC"
+                    ),
+                    "selected_campus_full_name": (
+                        current_user.preferences.campus_full_name
+                        if current_user.preferences
+                        else "Borough of Manhattan Community College"
+                    ),
                 }
             )
         return context
@@ -155,6 +171,7 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
 
     with app.app_context():
         db.create_all()
+        ensure_campus_column()
         if app.config.get("AUTO_SEED"):
             from .seed import seed_demo
 

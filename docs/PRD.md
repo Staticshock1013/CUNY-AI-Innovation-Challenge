@@ -28,11 +28,14 @@ Club information is scattered across flyers, emails, and campus websites. Studen
 
 ### Accounts
 - Unique username + password; no email required for login.
+- CUNY college preference stored on the user profile.
 - Case-insensitive username uniqueness.
 - Optional display name, phone, and calendar email.
 - Per-club Member/Officer roles.
 
 ### Discovery
+- Carbon-aligned CUNY college picker with 19 undergraduate colleges and All CUNY.
+- Selected college persists and filters dashboard recommendations, Discover, and events.
 - Search and filter by category/campus.
 - Personalized match percentage and explanation factors.
 - Schedule fit using actual availability time ranges.

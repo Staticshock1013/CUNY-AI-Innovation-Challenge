@@ -16,7 +16,15 @@
 2. Click the **member** demo account, then **Sign in**.
 3. Point out the username/password model: no email verification is required.
 
-## 2. Student dashboard (60 seconds)
+## 2. CUNY campus picker (30 seconds)
+
+1. Click the **Campus** dropdown in the topbar.
+2. Search for a college, for example **Hunter**, and select it.
+3. Show the dashboard and Discover filter to Hunter clubs.
+4. Reopen the picker and choose **All CUNY** to show cross-campus content.
+5. Reload the page to prove the selection persists.
+
+## 3. Student dashboard (60 seconds)
 
 - Welcome hero with interest pills and CUNY stats.
 - **Recommended for You** cards show match percentages and reasons.
@@ -26,14 +34,14 @@
 Talking point:
 > Recommendations are computed locally with synonym-expanded TF-IDF, interest overlap, schedule compatibility, and commitment fit.
 
-## 3. Discover and join (45 seconds)
+## 4. Discover and join (45 seconds)
 
 1. Open **Discover**.
 2. Search or filter by category/campus.
 3. Click **Join** on a club. The card updates without a full page reload.
 4. Open **My Clubs** to show the membership.
 
-## 4. RSVP and calendar (45 seconds)
+## 5. RSVP and calendar (45 seconds)
 
 1. Open **Events**.
 2. RSVP to an event; the button changes to **Going**.
@@ -41,7 +49,7 @@ Talking point:
 4. Download the `.ics` file.
 5. Point out the schedule-fit result (FIT/PARTIAL/CONFLICT) based on saved availability.
 
-## 5. Notification settings (45 seconds)
+## 6. Notification settings (45 seconds)
 
 1. Open **Notifications → Notification settings**.
 2. Show **SMS notifications** as the primary channel with phone validation.
@@ -49,7 +57,7 @@ Talking point:
 4. Save. The page updates via HTMX.
 5. Note that delivery is simulated by default and the outbox records each delivery.
 
-## 6. Officer flow + AI flyer (90 seconds)
+## 7. Officer flow + AI flyer (90 seconds)
 
 1. Sign out and sign in as `officer`.
 2. Open **Officer Tools → Upload Flyer (AI)**.
@@ -63,7 +71,7 @@ Talking point:
 7. Open **Outbox (Simulated)** to show SMS and calendar-email records.
 8. Open **Analytics** for engagement health and category coverage.
 
-## 7. Mobile view (20 seconds)
+## 8. Mobile view (20 seconds)
 
 Resize to a phone width or open devtools device mode:
 - Sidebar becomes a drawer.

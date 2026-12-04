@@ -7,11 +7,13 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from .ai.analytics import category_coverage, club_health
+from .cuny import ALL_CAMPUS, campus_full_name, campus_label, is_valid_campus
 from .extensions import db
 from .forms import AvailabilityForm, ProfilePreferencesForm
 from .models import AvailabilityWindow, Club, EventRsvp
 from .services import (
     availability_windows,
+    campus_club_ids,
     categories,
     event_fit,
     ensure_preferences,
@@ -19,7 +21,7 @@ from .services import (
     search_clubs,
     upcoming_events,
 )
-from .utils import is_htmx
+from .utils import is_htmx, safe_next_url
 
 
 main_bp = Blueprint("main", __name__)
@@ -29,10 +31,15 @@ main_bp = Blueprint("main", __name__)
 @login_required
 def dashboard():
     preferences = ensure_preferences(current_user)
-    recommendations = recommend(current_user, top_n=3)
-    upcoming = upcoming_events(limit=6)
+    selected = preferences.campus or "BMCC"
+    campus_ids = campus_club_ids(selected)
+    recommendations = recommend(current_user, top_n=3, campus=selected)
+    upcoming = upcoming_events(campus_ids, limit=6)
     fits = {event.id: event_fit(event, current_user) for event in upcoming}
-    my_events = upcoming_events(current_user.member_club_ids, limit=4)
+    my_events = upcoming_events(
+        [club_id for club_id in current_user.member_club_ids if campus_ids is None or club_id in campus_ids],
+        limit=4,
+    )
     rsvp_count = sum(
         1
         for rsvp in current_user.rsvps
@@ -40,7 +47,9 @@ def dashboard():
     )
     week_end = datetime.now() + timedelta(days=7)
     week_events = [
-        event for event in upcoming_events(current_user.member_club_ids)
+        event for event in upcoming_events(
+            [club_id for club_id in current_user.member_club_ids if campus_ids is None or club_id in campus_ids]
+        )
         if event.start_at <= week_end
     ]
     return render_template(
@@ -58,15 +67,19 @@ def dashboard():
 @main_bp.get("/discover")
 @login_required
 def discover():
+    preferences = ensure_preferences(current_user)
     query = request.args.get("q", "")
     category = request.args.get("category", "")
-    campus = request.args.get("campus", "BMCC")
+    campus = preferences.campus or "BMCC"
+    campus_filter = "" if campus == ALL_CAMPUS else campus
     sort = request.args.get("sort", "match")
     only_mine = request.args.get("my") == "1"
-    clubs = search_clubs(query, category, campus, sort)
+    clubs = search_clubs(query, category, campus_filter, sort)
     if only_mine:
         clubs = [club for club in clubs if current_user.is_member_of(club.id)]
-    recommendation_map = {item.club.id: item for item in recommend(current_user, top_n=50)}
+    recommendation_map = {
+        item.club.id: item for item in recommend(current_user, top_n=250, campus=campus)
+    }
     if sort == "match":
         clubs.sort(key=lambda club: recommendation_map.get(club.id).score if recommendation_map.get(club.id) else 0, reverse=True)
     if is_htmx():
@@ -92,7 +105,7 @@ def discover():
 @login_required
 def recommendations():
     preferences = ensure_preferences(current_user)
-    results = recommend(current_user, top_n=8)
+    results = recommend(current_user, top_n=8, campus=preferences.campus)
     return render_template(
         "recommendations.html",
         recommendations=results,
@@ -111,6 +124,8 @@ def preferences():
         preferences.free_text = form.free_text.data or ""
         preferences.commitment = form.commitment.data
         preferences.meeting_style = form.meeting_style.data
+        if is_valid_campus(form.campus.data):
+            preferences.campus = form.campus.data
         db.session.commit()
         flash("Preferences saved. Your recommendations have been refreshed.", "success")
         return redirect(url_for("main.recommendations"))
@@ -120,6 +135,25 @@ def preferences():
         availability_form=availability_form,
         preferences=preferences,
     )
+
+
+@main_bp.post("/profile/campus")
+@login_required
+def set_campus():
+    preferences = ensure_preferences(current_user)
+    campus = (request.form.get("campus") or "").strip()
+    next_url = safe_next_url(request.form.get("next"))
+    if not is_valid_campus(campus):
+        flash("Choose a valid CUNY college.", "error")
+        return redirect(next_url)
+    preferences.campus = campus
+    db.session.commit()
+    if campus == ALL_CAMPUS:
+        label = "All CUNY colleges"
+    else:
+        label = campus_full_name(campus)
+    flash(f"Campus changed to {label}.", "success")
+    return redirect(next_url)
 
 
 @main_bp.post("/profile/availability")

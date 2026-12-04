@@ -13,7 +13,7 @@ def test_ics_download(member_client):
     body = response.data.decode("utf-8")
     assert "BEGIN:VCALENDAR" in body
     assert "BEGIN:VEVENT" in body
-    assert "SUMMARY:BMCC AI Innovation Kickoff" in body
+    assert "SUMMARY:BMCC Welcome Club Mixer" in body
     assert "DTSTART" in body
     assert "DTEND" in body
     assert "END:VCALENDAR" in body
@@ -27,7 +27,7 @@ def test_google_calendar_url(member_client):
     assert parsed.netloc == "calendar.google.com"
     query = parse_qs(parsed.query)
     assert query["action"] == ["TEMPLATE"]
-    assert "BMCC AI Innovation Kickoff" in query["text"][0]
+    assert "BMCC Welcome Club Mixer" in query["text"][0]
     assert "/" in query["dates"][0]
 
 

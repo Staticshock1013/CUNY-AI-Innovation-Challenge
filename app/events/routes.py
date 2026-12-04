@@ -10,7 +10,7 @@ from sqlalchemy import select
 from ..ai.schedule import evaluate_interval
 from ..extensions import db
 from ..models import Club, Event, EventRsvp, Membership
-from ..services import availability_windows
+from ..services import availability_windows, campus_club_ids, ensure_preferences
 from ..utils import is_htmx
 from .calendar import calendar_links, google_calendar_url, ics_bytes
 
@@ -45,15 +45,21 @@ def _visible_events(scope: str = "upcoming", club_id: int | None = None):
 @events_bp.get("/")
 @login_required
 def index():
+    preferences = ensure_preferences(current_user)
+    campus_ids = campus_club_ids(preferences.campus)
     scope = request.args.get("scope", "upcoming")
     club_id = request.args.get("club_id", type=int)
     events = _visible_events(scope, club_id)
+    if campus_ids is not None:
+        events = [event for event in events if event.club_id in campus_ids]
     fits = {
         event.id: evaluate_interval(event.start_at, event.end_at, availability_windows(current_user))
         for event in events
     }
     links = {event.id: calendar_links(event) for event in events}
     clubs = list(db.session.scalars(select(Club).order_by(Club.name)).all())
+    if campus_ids is not None:
+        clubs = [club for club in clubs if club.id in campus_ids]
     return render_template(
         "events/list.html",
         events=events,

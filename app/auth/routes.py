@@ -53,6 +53,7 @@ def register():
                 commitment=3,
                 meeting_style="Either",
                 timezone="America/New_York",
+                campus="BMCC",
             )
         )
         db.session.add(

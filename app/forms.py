@@ -27,6 +27,7 @@ from wtforms.validators import (
     ValidationError,
 )
 
+from .cuny import CUNY_CAMPUSES, UNDERGRADUATE_CAMPUS_CODES
 from .extensions import db
 from .models import User
 from .utils import DAY_NAMES, normalize_phone
@@ -78,6 +79,11 @@ class ProfilePreferencesForm(FlaskForm):
         "Meeting style",
         choices=[("In person", "In person"), ("Virtual", "Virtual"), ("Either", "Either")],
         default="Either",
+    )
+    campus = SelectField(
+        "CUNY college",
+        choices=[(code, CUNY_CAMPUSES[code]["short"]) for code in CUNY_CAMPUSES],
+        default="BMCC",
     )
     submit = SubmitField("Save preferences")
 
@@ -139,7 +145,7 @@ class ClubForm(FlaskForm):
     )
     campus = SelectField(
         "Campus",
-        choices=[("BMCC", "BMCC"), ("Baruch", "Baruch"), ("Hunter", "Hunter"), ("City Tech", "City Tech"), ("Queens", "Queens")],
+        choices=[(code, CUNY_CAMPUSES[code]["short"]) for code in UNDERGRADUATE_CAMPUS_CODES],
         default="BMCC",
     )
     description = TextAreaField("Description", validators=[DataRequired(), Length(min=20, max=2000)])

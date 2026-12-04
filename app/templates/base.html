@@ -92,7 +92,7 @@
         <kbd>⌘ K</kbd>
       </form>
       <div class="topbar-actions">
-        <span class="campus-select">{{ icon('building', 16) }} BMCC {{ icon('chevron-down', 14) }}</span>
+        {% include "components/_campus_picker.html" %}
         <div class="notification-wrap">
           <button class="icon-button bell-button" type="button" id="notificationButton"
                   hx-get="{{ url_for('notifications.panel') }}" hx-target="#notificationPanel" hx-swap="innerHTML"

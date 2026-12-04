@@ -26,6 +26,7 @@ CUNY ClubHub applies responsible AI principles to local OCR flyer extraction, se
 | Username, display name | Account identity | SQLite |
 | Password | Authentication | Hashed with Werkzeug |
 | Interests, availability | Recommendations and schedule fit | SQLite |
+| Selected CUNY college | Campus filtering | SQLite |
 | Optional phone | SMS preference/validation | SQLite (simulated delivery only) |
 | Optional calendar email | Event calendar records | SQLite (simulated delivery only) |
 | Uploaded flyer | OCR/review | Local `instance/uploads`, excluded from git |

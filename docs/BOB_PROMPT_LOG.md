@@ -32,3 +32,12 @@ Based on project requirements, the technical stack was replaced:
 ## Current status
 
 The app runs locally with seeded demo data. External SMS/email/calendar APIs are intentionally optional; simulated delivery is the reliable default.
+
+## Campus selection and Carbon alignment
+
+- Added all 19 undergraduate CUNY campuses plus All CUNY.
+- Implemented a custom Carbon-aligned searchable dropdown in the topbar.
+- Persisted campus selection to user preferences with an idempotent SQLite schema upgrade.
+- Filtered dashboard, Discover, recommendations, and events by selected campus.
+- Seeded 6 CUNY Student Organizations Directory clubs for each undergraduate college.
+- Added campus officer/member accounts, events, announcements, and supporting tests.

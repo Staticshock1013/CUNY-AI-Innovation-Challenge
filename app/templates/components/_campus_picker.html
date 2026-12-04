@@ -1,0 +1,72 @@
+{% from "components/_ui.html" import icon, csrf_field %}
+<form method="post" action="{{ url_for('main.set_campus') }}" class="campus-picker" data-campus-picker>
+  {{ csrf_field() }}
+  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+  <label class="campus-picker-label" for="campusTrigger">Campus</label>
+  <div class="cds-dropdown" data-campus-dropdown>
+    <button
+      class="cds-dropdown-trigger"
+      id="campusTrigger"
+      type="button"
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-controls="campusMenu"
+      aria-label="Select your CUNY college. Current campus: {{ selected_campus_full_name }}"
+      data-campus-trigger
+    >
+      <span class="cds-dropdown-leading">{{ icon('building', 16) }}</span>
+      <span class="cds-dropdown-value" data-campus-value>{{ selected_campus_label }}</span>
+      <span class="cds-dropdown-chevron">{{ icon('chevron-down', 16) }}</span>
+    </button>
+
+    <div class="cds-dropdown-menu" id="campusMenu" hidden data-campus-menu>
+      <div class="cds-dropdown-menu-head">
+        <span>Select your CUNY college</span>
+        <kbd>Esc</kbd>
+      </div>
+      <div class="cds-dropdown-search">
+        {{ icon('search', 16) }}
+        <input type="search" placeholder="Search colleges" aria-label="Filter CUNY colleges" autocomplete="off" data-campus-search>
+      </div>
+      <div class="cds-dropdown-options" role="listbox" aria-label="CUNY colleges" data-campus-options>
+        {% for option in campus_options %}
+        <button
+          class="cds-dropdown-option {{ 'is-selected' if selected_campus == option.code }}"
+          type="submit"
+          name="campus"
+          value="{{ option.code }}"
+          role="option"
+          aria-selected="{{ 'true' if selected_campus == option.code else 'false' }}"
+          title="{{ option.full }}"
+          data-campus-option
+          data-label="{{ option.short }}"
+          data-full-name="{{ option.full }}"
+        >
+          <span class="cds-dropdown-option-label">{{ option.short }}</span>
+          {% if selected_campus == option.code %}
+          <span class="cds-dropdown-check">{{ icon('check', 16) }}</span>
+          {% endif %}
+        </button>
+        {% endfor %}
+      </div>
+      <div class="cds-dropdown-empty" hidden data-campus-empty>No CUNY colleges match that search.</div>
+    </div>
+  </div>
+
+  <noscript>
+    <style>
+      .campus-picker [data-campus-dropdown],
+      .campus-picker .campus-picker-label { display: none !important; }
+      .campus-picker-noscript { display: flex !important; }
+    </style>
+    <span class="campus-picker-noscript">
+      <label class="campus-picker-mobile-label" for="campusNative">Campus</label>
+      <select id="campusNative" class="campus-native-select" name="campus" onchange="this.form.submit()">
+        {% for option in campus_options %}
+        <option value="{{ option.code }}" {{ 'selected' if selected_campus == option.code }}>{{ option.full }}</option>
+        {% endfor %}
+      </select>
+      <button class="button button-soft button-sm" type="submit">Apply</button>
+    </span>
+  </noscript>
+</form>

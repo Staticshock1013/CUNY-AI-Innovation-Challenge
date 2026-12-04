@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="360" viewBox="0 0 420 360" role="img" aria-label="Games & Fandom">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#f0abfc"/></linearGradient><pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#ffffff" opacity=".16"/></pattern></defs>
+<rect width="420" height="360" rx="28" fill="url(#g)"/><rect width="420" height="360" rx="28" fill="url(#p)"/>
+<circle cx="360" cy="60" r="90" fill="#ffffff" opacity=".10"/><circle cx="40" cy="330" r="120" fill="#000000" opacity=".10"/>
+<path d="M120 190 C120 150 170 140 210 170 C250 140 300 150 300 190 L290 260 C285 290 250 295 230 270 L215 250 L205 250 L190 270 C170 295 135 290 130 260 Z M165 195 L165 225 M150 210 L180 210 M255 200 A8 8 0 1 0 255.1 200 M280 220 A8 8 0 1 0 280.1 220" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+<text x="34" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" opacity=".95">GAMING</text>
+<text x="34" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#ffffff" opacity=".85">Games & Fandom</text>
+</svg>

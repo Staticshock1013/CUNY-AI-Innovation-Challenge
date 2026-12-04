@@ -4,6 +4,7 @@
 |---|---|---|
 | Working web application | One integrated Flask app with server-rendered UI and SQLite persistence | `app/`, `wsgi.py` |
 | Required technologies | Python backend/AI, HTML/Jinja templates, custom CSS, HTMX | `app/`, `app/templates`, `app/static` |
+| CUNY campus selection | Carbon-aligned searchable picker, profile persistence, global campus filtering | `app/cuny.py`, `app/templates/components/_campus_picker.html` |
 | Interactive UI | HTMX search, join/leave, RSVP, notification settings, modals, toasts, dialogs, responsive nav | `app/templates`, `app/static/js/app.js` |
 | Two roles | Per-club `MEMBER`/`OFFICER` memberships | `app/models.py`, `app/auth/decorators.py` |
 | Form handling + validation | WTForms for registration, clubs, events, settings, flyer review | `app/forms.py` |

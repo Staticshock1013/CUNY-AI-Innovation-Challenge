@@ -9,7 +9,7 @@
   <div class="club-card-body">
     <div class="club-card-heading">
       <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="club-name">{{ club.name }}</a>
-      <span class="campus-label">{{ club.campus }}</span>
+      <span class="campus-label">{{ club.campus_label }}</span>
     </div>
     <p class="club-description">{{ club.description|truncate(125, true) }}</p>
     <div class="club-meta-row">

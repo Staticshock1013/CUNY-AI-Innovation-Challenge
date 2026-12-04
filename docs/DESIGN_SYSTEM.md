@@ -68,3 +68,24 @@ Spacing follows an 8px base with 12/16/20/24/32px gaps. Cards use 14â€“22px radi
 - Use server-rendered state, not optimistic client state.
 - Provide normal POST/redirect behavior for primary forms.
 - Show validation errors inline and a toast for successful actions.
+
+## Carbon-aligned CUNY campus picker
+
+The topbar campus selector follows the Carbon Dropdown anatomy while retaining the CUNY ClubHub palette. Reference: [Carbon Dropdown guidelines](https://www.carbondesignsystem.com/components/dropdown/usage/).
+
+- Visible `Campus` label on wide screens; accessible label retained on compact screens.
+- 40px field and 40px menu options.
+- 14px field/option text; 12px label and helper text.
+- Carbon field background/hover/focus/selected tokens.
+- Menu elevation `0 2px 6px 0 rgba(0,0,0,.2)`.
+- Alphabetical options; selected option uses a checkmark.
+- No decorative icons inside options.
+- Scrollable menu with a search/filter field for the 19 undergraduate colleges.
+- “All CUNY colleges” option for cross-campus browsing.
+- Short labels in the menu; full college names are available to assistive technology and tooltips.
+- Desktop menu is anchored to the field; mobile menu becomes a fixed sheet.
+- Keyboard support: Enter/Space/Down opens, Up/Down navigates, Home/End jumps, Enter selects, Esc closes, Tab closes.
+- Focus returns to the trigger after closing.
+- Native `<noscript>` select fallback.
+
+The rest of the application keeps the existing navy/blue CUNY ClubHub theme; only the dropdown behavior and styling align to Carbon.

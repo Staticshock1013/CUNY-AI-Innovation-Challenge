@@ -21,6 +21,9 @@ No Java, Maven, Spring, PostgreSQL, or separate AI microservice is required.
 ## Features
 
 - Username + password registration and login; no email is required to create an account.
+- Carbon-aligned, searchable CUNY college picker in the topbar with 19 undergraduate colleges plus an All CUNY view.
+- Selected college persists to the user profile and filters dashboard recommendations, Discover, and events.
+- 6 curated demo clubs for every undergraduate CUNY college (114 total), sourced from the CUNY Student Organizations Directory.
 - Per-club roles: every account can be a **Member** of one club and an **Officer** of another.
 - Officer-only event creation, announcements, roster management, outbox, and analytics.
 - Instant club joining, member rosters, role promotion/demotion, and event RSVPs.
@@ -72,7 +75,14 @@ The app opens at **http://localhost:5000**. The SQLite database is created autom
 | Officer | `officer` | `Officer123!` |
 | Member | `member` | `Member123!` |
 
-Additional seeded members: `jordan` / `Member123!`, `priya` / `Member123!`.
+Additional BMCC members: `jordan` / `Member123!`, `priya` / `Member123!`.
+
+Every other undergraduate campus has a demo officer and member account:
+
+- `<campus>_officer` / `Officer123!`
+- `<campus>_member` / `Member123!`
+
+Examples: `hunter_officer`, `baruch_member`, `queens_officer`, `citytech_member`.
 
 ## Quick Start (Linux/macOS)
 
@@ -102,36 +112,39 @@ Copy `.env.example` to `.env` for local overrides. Never commit `.env`.
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Current suite: **26 passed** (auth, roles, clubs, events, RSVPs, notifications, calendar, OCR, recommendations, schedule, analytics, flyer review flow).
+Current suite: **38 passed** (auth, roles, campus selection/filtering, clubs, events, RSVPs, notifications, calendar, OCR, recommendations, schedule, analytics, flyer review flow).
 
 ## Project structure
 
 ```
 CUNY AI Challenge/
-├── app/
-│   ├── __init__.py          Flask app factory, context, CLI commands
-│   ├── config.py            Environment/test configuration
-│   ├── models.py            SQLite models
-│   ├── forms.py             WTForms + validation
-│   ├── services.py          Shared application queries
-│   ├── main_routes.py       Dashboard, discover, preferences, analytics
-│   ├── auth/                Login, registration, RBAC decorators
-│   ├── clubs/               Club management and memberships
-│   ├── events/              Events, RSVP, ICS and Google Calendar
-│   ├── notifications/       Preferences, outbox, simulated/Twilio senders
-│   ├── ai/
-│   │   ├── ocr.py           Local Tesseract flyer extraction
-│   │   ├── recommend.py     Semantic recommendations + explanations
-│   │   ├── schedule.py      Time-range compatibility
-│   │   └── analytics.py     Club health insights
-│   ├── templates/           Jinja2 + HTMX UI
-│   └── static/              CSS, JS, local SVG artwork
-├── tests/                   pytest suite + sample flyer fixture
-├── docs/                    Architecture, API contracts, design, demo
-├── instance/                Generated database/uploads (gitignored)
-├── requirements.txt
-├── run.ps1 / run.sh
-└── wsgi.py
+|-- app/
+|   |-- __init__.py          Flask app factory, context, CLI commands
+|   |-- config.py            Environment/test configuration
+|   |-- cuny.py              CUNY campus codes and picker options
+|   |-- models.py            SQLite models
+|   |-- forms.py             WTForms + validation
+|   |-- services.py          Shared application queries
+|   |-- main_routes.py       Dashboard, discover, campus, preferences, analytics
+|   |-- schema.py            Safe SQLite schema upgrades
+|   |-- auth/                Login, registration, RBAC decorators
+|   |-- clubs/               Club management and memberships
+|   |-- events/              Events, RSVP, ICS and Google Calendar
+|   |-- notifications/       Preferences, outbox, simulated/Twilio senders
+|   |-- seed_data/           Sourced CUNY demo club names
+|   |-- ai/
+|   |   |-- ocr.py           Local Tesseract flyer extraction
+|   |   |-- recommend.py     Semantic recommendations + explanations
+|   |   |-- schedule.py      Time-range compatibility
+|   |   `-- analytics.py     Club health insights
+|   |-- templates/           Jinja2 + HTMX UI
+|   `-- static/              CSS, JS, local SVG artwork
+|-- tests/                   pytest suite + sample flyer fixture
+|-- docs/                    Architecture, API contracts, design, demo
+|-- instance/                Generated database/uploads (gitignored)
+|-- requirements.txt
+|-- run.ps1 / run.sh
+`-- wsgi.py
 ```
 
 ## Documentation
@@ -145,6 +158,7 @@ CUNY AI Challenge/
 - [Test Report](docs/TEST_REPORT.md)
 - [Demo Script](docs/DEMO_SCRIPT.md)
 - [Responsible AI](docs/RESPONSIBLE_AI.md)
+- [Data Sources](docs/DATA_SOURCES.md)
 
 ## Notification behavior
 
