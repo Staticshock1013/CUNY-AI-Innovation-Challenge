@@ -14,7 +14,11 @@ The skill is project-scoped and committed with the repository so the same Carbon
 
 Carbon MCP requires an IBMid sign-in.
 
-From the project directory:
+If you do not have an IBMid, create one first at:
+
+https://www.ibm.com/account/reg/us-en/signup
+
+Then, from the project directory:
 
 ```powershell
 & "$env:LOCALAPPDATA\opencode\opencode-cli.exe" mcp auth carbon-mcp
