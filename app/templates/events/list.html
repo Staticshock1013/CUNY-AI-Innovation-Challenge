@@ -7,6 +7,7 @@
     <p class="eyebrow">{{ icon('calendar', 14) }} Campus calendar</p>
     <h1>Events</h1>
     <p>RSVP, check your schedule fit, and add events to Google Calendar.</p>
+    <span class="campus-context-chip">{{ icon('building', 14) }} {{ selected_campus_full_name }}</span>
   </div>
   {% if officer_club_count %}
   <a class="button button-primary" href="{{ url_for('officer.flyers') }}">{{ icon('wand', 17) }} Create from flyer</a>

@@ -6,14 +6,14 @@
   <div class="club-hero-copy">
     <div class="club-hero-badges">
       <span class="category-chip light">{{ club.category }}</span>
-      <span class="campus-label light-badge">{{ club.campus }}</span>
+      <span class="campus-label light-badge">{{ club.campus_label }}</span>
     </div>
     <h1>{{ club.name }}</h1>
     <p>{{ club.description }}</p>
     <div class="club-hero-meta">
       <span>{{ icon('clock', 16) }} {{ club.meeting_label }}</span>
       <span>{{ icon('pin', 16) }} {{ club.location or 'Location TBD' }}</span>
-      <span>{{ icon('users', 16) }} {{ club.member_count }} members</span>
+      <span>{{ icon('users', 16) }} {{ club.member_count }} {{ club.member_count|pluralize('member') }}</span>
     </div>
     <div class="club-hero-actions">
       {% include "clubs/_membership.html" %}
@@ -149,7 +149,7 @@
     </div>
     <div class="form-actions">
       <button class="button button-ghost" type="button" data-dialog-close>Cancel</button>
-      <button class="button button-primary" type="submit">{{ icon('check', 16) }} Publish event</button>
+      <cds-button type="submit" kind="primary">Publish event</cds-button>
     </div>
   </form>
 </dialog>
@@ -163,10 +163,10 @@
     {{ announcement_form.hidden_tag() }}
     <label class="field"><span class="field-label">Title</span>{{ announcement_form.title(class_="input", placeholder="Short update") }}</label>
     <label class="field"><span class="field-label">Announcement</span>{{ announcement_form.body(class_="input textarea", rows=4, placeholder="Share the details with members...") }}</label>
-    <p class="form-note">{{ icon('phone', 15) }} Members opted into SMS alerts will receive a text. Calendar email is only used for events.</p>
+    <p class="form-note">{{ icon('phone', 15) }} Members who opt into SMS alerts will receive a text message. Calendar email is only used for events.</p>
     <div class="form-actions">
       <button class="button button-ghost" type="button" data-dialog-close>Cancel</button>
-      <button class="button button-primary" type="submit">{{ icon('check', 16) }} Post announcement</button>
+      <cds-button type="submit" kind="primary">Post announcement</cds-button>
     </div>
   </form>
 </dialog>

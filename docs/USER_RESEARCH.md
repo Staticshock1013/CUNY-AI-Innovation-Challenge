@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document summarizes the user research conducted to inform the design and feature prioritization of the CUNY AI Innovation Platform.
+This document summarizes the user research conducted to inform the design and feature prioritization of CUNY ClubHub.
 
 ---
 
@@ -76,12 +76,12 @@ This document summarizes the user research conducted to inform the design and fe
 **Name**: Maria, 22  
 **Campus**: Hunter College  
 **Major**: Business Administration  
-**Goal**: Stay involved but has a tight schedule (part-time job + classes)  
+**Goal**: Stay involved but has a tight schedule (part-time job and classes)  
 **Pain points**:
 - Knows clubs exist but can't figure out if events fit her schedule
 - Doesn't want to RSVP and then realize there's a conflict
 
-**How the platform helps**: Scheduling assistant shows conflicts before she RSVPs.
+**How the platform helps**: Schedule-fit indicators show conflicts before she RSVPs.
 
 ---
 
@@ -107,7 +107,7 @@ This document summarizes the user research conducted to inform the design and fe
 | Handshake | Good career events | Not focused on student clubs |
 | Facebook Groups | Familiar interface | Fragmented; students don't check regularly |
 
-**Gap identified**: No existing platform offers AI-powered club recommendations + flyer extraction for CUNY students.
+**Gap identified**: No existing platform offers AI-powered club recommendations and flyer extraction for CUNY students.
 
 ---
 
@@ -119,5 +119,5 @@ Tested with 3 students on a Figma prototype:
 |---------|---------|--------------|
 | "Join" button on club card was not visible enough | Medium | Increased button contrast; moved to card footer |
 | Students didn't understand what "AI recommendations" meant | Low | Added tooltip: _"Clubs suggested based on your interests"_ |
-| Flyer upload drop zone was not obvious | Medium | Added dashed border + "Drag & drop or click to upload" label |
+| Flyer upload drop zone was not obvious | Medium | Added a dashed border and a "Drag & drop or click to upload" label |
 | Students wanted to see club meeting schedule upfront | Low | Added recurring meeting time to club card subtitle |

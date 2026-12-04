@@ -29,7 +29,7 @@ def club_health(club, now: datetime | None = None) -> dict:
 
     insights = []
     if len(upcoming) == 0:
-        insights.append("No upcoming events — schedule one to keep momentum.")
+        insights.append("No upcoming events. Schedule one to keep momentum.")
     else:
         insights.append(f"{len(upcoming)} upcoming event{'s' if len(upcoming) != 1 else ''} on the calendar.")
     if club.member_count < 5:

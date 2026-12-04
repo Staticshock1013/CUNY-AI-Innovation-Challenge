@@ -86,7 +86,7 @@ def notify_event(event) -> int:
         if preference.calendar_email_opt_in and preference.email:
             email_body = (
                 f"Add this event to Google Calendar: {google_url}\n"
-                f"Download the ICS file: {ics_url}"
+                f"Download the .ics file: {ics_url}"
             )
             _create(
                 user,

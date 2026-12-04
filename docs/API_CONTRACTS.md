@@ -13,7 +13,8 @@ CSRF: Flask-WTF. HTML forms include `csrf_token`; HTMX sends `X-CSRFToken`.
 | GET | `/` | Dashboard with stats, recommendations, events | Authenticated |
 | GET | `/discover` | Club search/filter page; returns grid partial for HTMX | Authenticated |
 | GET | `/recommendations` | Personalized recommendation explanations | Authenticated |
-| GET/POST | `/profile/preferences` | Interests, commitment, meeting style | Authenticated |
+| GET/POST | `/profile/preferences` | Interests, commitment, meeting style, CUNY college | Authenticated |
+| POST | `/profile/campus` | Save selected CUNY college; validates code and safe `next` redirect | Authenticated |
 | POST | `/profile/availability` | Add availability window | Authenticated |
 | POST | `/profile/availability/{id}/delete` | Remove availability window | Owner |
 | GET | `/analytics` | Officer club health and category coverage | Officer |
@@ -75,6 +76,13 @@ Response conventions:
 Fields: `username` (3–20 chars, letters/numbers/_/-), `password` (min 8), `confirm_password`, optional `display_name`.
 - Username is unique case-insensitively and is the login identifier.
 - No email field is required.
+
+### Campus selection
+`POST /profile/campus` fields: `campus`, `next`.
+- Valid codes are the 19 undergraduate colleges plus `ALL`.
+- `next` must be a safe relative path.
+- Selection persists to `UserPreference.campus`.
+- Dashboard, Discover, recommendations, and events filter to the selected campus; `ALL` shows CUNY-wide content.
 
 ### Login
 Fields: `username`, `password`, optional `remember`.

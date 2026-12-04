@@ -5,7 +5,7 @@
 <div class="auth-card-head">
   <span class="auth-icon-badge">{{ icon('user', 22) }}</span>
   <h2>Create your account</h2>
-  <p>Choose a unique username and a password. No email is required to sign in.</p>
+  <p>Choose a unique username and a password. No email address is required.</p>
 </div>
 
 <form method="post" class="stack-form" novalidate>
@@ -32,11 +32,11 @@
       {% for error in form.confirm_password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
     </label>
   </div>
-  <button class="button button-primary button-block" type="submit">{{ icon('sparkles', 18) }} Create account</button>
+  <cds-button class="carbon-auth-button" type="submit" kind="primary" size="lg">Create account</cds-button>
 </form>
 
 <div class="auth-note">
-  {{ icon('info', 17) }} Your username is your login. You can add a phone number and optional calendar email later in Settings.
+  {{ icon('info', 17) }} Your username is how you sign in. You can add a phone number and an optional calendar email later in Notification settings.
 </div>
 
 <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>

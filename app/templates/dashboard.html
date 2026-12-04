@@ -5,7 +5,7 @@
 <section class="hero">
   <div class="hero-overlay"></div>
   <div class="hero-content">
-    <p class="eyebrow light">CUNY ClubHub · BMCC</p>
+    <p class="eyebrow light">CUNY ClubHub · {{ selected_campus_label }}</p>
     <h1>Welcome back, {{ current_user.display_name.split()[0] }} <span aria-hidden="true">👋</span></h1>
     <p>Discover clubs, events, and opportunities across CUNY that match your interests, schedule, and goals.</p>
     <div class="hero-tags">
@@ -15,10 +15,10 @@
       <a class="interest-pill interest-add" href="{{ url_for('main.preferences') }}">{{ icon('plus', 13) }} Add interest</a>
     </div>
     <div class="hero-bottom">
-      <span class="hero-campus">{{ icon('building', 14) }} BMCC</span>
-      <span class="hero-mini-stat">{{ my_clubs_count }} clubs</span>
-      <span class="hero-mini-stat">{{ upcoming_events|length }} events</span>
-      <span class="hero-mini-stat">{{ recommendations|length }} matches</span>
+      <span class="hero-campus">{{ icon('building', 14) }} {{ selected_campus_label }}</span>
+      <span class="hero-mini-stat">{{ my_clubs_count }} {{ my_clubs_count|pluralize('club') }}</span>
+      <span class="hero-mini-stat">{{ upcoming_events|length }} {{ upcoming_events|length|pluralize('event') }}</span>
+      <span class="hero-mini-stat">{{ recommendations|length }} {{ recommendations|length|pluralize('match') }}</span>
     </div>
   </div>
   <div class="hero-art" aria-hidden="true">
@@ -64,7 +64,7 @@
           <div class="reco-body">
             <div class="reco-title-row">
               <a href="{{ url_for('clubs.detail', club_id=rec.club.id) }}" class="reco-title">{{ rec.club.name }}</a>
-              <span class="campus-label">{{ rec.club.campus }}</span>
+              <span class="campus-label">{{ rec.club.campus_label }}</span>
             </div>
             <div class="tag-row">
               <span class="tag">{{ rec.club.category }}</span>

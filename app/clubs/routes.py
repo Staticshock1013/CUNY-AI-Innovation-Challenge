@@ -61,6 +61,10 @@ def index():
 @login_required
 def create():
     form = ClubForm()
+    if request.method == "GET":
+        preferred = ensure_preferences(current_user).campus
+        valid_codes = {code for code, _ in form.campus.choices}
+        form.campus.data = preferred if preferred in valid_codes else "BMCC"
     if form.validate_on_submit():
         club = Club(
             name=form.name.data.strip(),
@@ -156,7 +160,7 @@ def leave(club_id: int):
     if not membership:
         message, tone = "You are not a member of this club.", "info"
     elif membership.role == ROLE_OFFICER:
-        message, tone = "Officers cannot leave a club while they are responsible for it.", "error"
+        message, tone = "Officers cannot leave a club while they are serving as an officer.", "error"
     else:
         db.session.delete(membership)
         db.session.commit()

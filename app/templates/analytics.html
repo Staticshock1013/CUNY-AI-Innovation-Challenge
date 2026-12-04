@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "components/_ui.html" import icon %}
-{% block title %}Analytics · CUNY ClubHub{% endblock %}
+{% block title %}Analytics - CUNY ClubHub{% endblock %}
 {% block content %}
 <div class="page-heading">
   <p class="eyebrow">{{ icon('chart', 14) }} Officer insights</p>
@@ -14,7 +14,7 @@
     <div class="health-head">
       <div class="health-club">
         <span class="health-emoji">{{ item.club.emoji }}</span>
-        <div><h2>{{ item.club.name }}</h2><span class="campus-label">{{ item.club.category }}</span></div>
+        <div><h2>{{ item.club.name }}</h2><span class="campus-label">{{ item.club.campus_label }} - {{ item.club.category }}</span></div>
       </div>
       <span class="health-label {{ item.tone }}">{{ item.label }}</span>
     </div>
@@ -23,10 +23,10 @@
     </div>
     <div class="health-track"><span class="{{ item.tone }}" style="width: {{ item.score }}%"></span></div>
     <div class="health-stats">
-      <div><strong>{{ item.member_count }}</strong><span>members</span></div>
+      <div><strong>{{ item.member_count }}</strong><span>{{ item.member_count|pluralize('member') }}</span></div>
       <div><strong>{{ item.upcoming_events }}</strong><span>upcoming</span></div>
       <div><strong>{{ item.average_rsvps }}</strong><span>avg RSVPs</span></div>
-      <div><strong>{{ item.announcements }}</strong><span>announcements</span></div>
+      <div><strong>{{ item.announcements }}</strong><span>{{ item.announcements|pluralize('announcement') }}</span></div>
     </div>
     <ul class="insight-list">
       {% for insight in item.insights %}<li>{{ icon('info', 15) }} {{ insight }}</li>{% endfor %}

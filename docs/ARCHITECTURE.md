@@ -52,13 +52,15 @@
 | `app/ai/recommend.py` | Synonym-expanded TF-IDF, interest overlap, explanations |
 | `app/ai/schedule.py` | Time-range availability compatibility |
 | `app/ai/analytics.py` | Club health and category coverage |
-| `app/main_routes.py` | Dashboard, recommendations, preferences, analytics |
+| `app/main_routes.py` | Dashboard, recommendations, campus selection, preferences, analytics |
+| `app/cuny.py` | Canonical CUNY campus codes, short/full names, and picker options |
+| `app/seed_data/cuny_clubs.py` | Sourced demo club names and category inference |
 | `app/officer_routes.py` | Officer tools, flyer upload/review, outbox |
 
 ## Data model
 
 - `User`: unique normalized username, display name, password hash.
-- `UserPreference`: interests, free text, commitment, meeting style.
+- `UserPreference`: interests, free text, commitment, meeting style, selected campus.
 - `AvailabilityWindow`: weekday + start/end time.
 - `Club`: profile, campus, meeting schedule, category, imagery.
 - `Membership`: user ↔ club, role `MEMBER`/`OFFICER`.
@@ -68,6 +70,17 @@
 - `NotificationPreference`: SMS opt-in/phone, calendar email opt-in/email, alert toggles.
 - `Notification`: in-app/SMS/calendar-email delivery record with status and links.
 - `FlyerExtraction`: uploaded file, OCR text, parsed fields, confidence.
+
+## Campus context
+
+The campus picker is a Carbon-aligned, searchable dropdown in the topbar. The selection is saved to the user profile and is applied as a global context:
+
+- Dashboard recommendations and upcoming events
+- Discover club results
+- Event list
+- Recommendation scoring
+
+Choosing “All CUNY” disables the campus filter. Officer tools and analytics remain scoped to the user’s actual officer clubs, not to the selected campus.
 
 ## Key flows
 

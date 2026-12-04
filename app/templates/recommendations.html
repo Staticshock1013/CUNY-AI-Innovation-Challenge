@@ -7,6 +7,7 @@
     <p class="eyebrow">{{ icon('sparkles', 14) }} AI-powered discovery</p>
     <h1>Recommended for you</h1>
     <p>Semantic text matching, interest overlap, schedule fit, and commitment alignment.</p>
+    <span class="campus-context-chip">{{ icon('building', 14) }} {{ selected_campus_full_name }}</span>
   </div>
   <a class="button button-soft" href="{{ url_for('main.preferences') }}">{{ icon('settings', 17) }} Edit preferences</a>
 </div>
@@ -20,7 +21,7 @@
     <p class="muted">{{ preferences.free_text or 'Add a short description of what you enjoy to improve semantic matching.' }}</p>
   </div>
   <div class="match-profile-meta">
-    <span><strong>{{ preferences.availability_windows|length }}</strong><small>availability windows</small></span>
+    <span><strong>{{ preferences.availability_windows|length }}</strong><small>{{ preferences.availability_windows|length|pluralize('availability window') }}</small></span>
     <span><strong>{{ preferences.commitment }}/5</strong><small>commitment</small></span>
   </div>
 </section>

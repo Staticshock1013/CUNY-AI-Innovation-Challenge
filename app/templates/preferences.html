@@ -37,10 +37,15 @@
             {{ form.meeting_style(class_="input") }}
           </label>
         </div>
+        <label class="field">
+          <span class="field-label">CUNY college</span>
+          {{ form.campus(class_="input") }}
+          <span class="field-hint">This also sets the campus used across the dashboard, Discover, and events.</span>
+        </label>
       </div>
       <div class="form-actions">
         <span class="form-note">{{ icon('info', 15) }} Recommendations refresh when you save.</span>
-        <button class="button button-primary" type="submit">{{ icon('check', 17) }} Save preferences</button>
+        <cds-button type="submit" kind="primary">Save preferences</cds-button>
       </div>
     </form>
 
@@ -78,7 +83,7 @@
       <div class="rail-head">{{ icon('sparkles', 18) }} <h3>Your match profile</h3></div>
       <div class="profile-summary">
         <span class="big-avatar">{{ current_user.initials }}</span>
-        <div><strong>{{ current_user.display_name }}</strong><small>@{{ current_user.username }} · {{ 'Officer' if officer_club_count else 'Member' }}</small></div>
+        <div><strong>{{ current_user.display_name }}</strong><small>@{{ current_user.username }} · {{ 'Officer' if officer_club_count else 'Member' }} · {{ selected_campus_label }}</small></div>
       </div>
       <div class="tag-row">
         {% for interest in preferences.interest_list[:6] %}<span class="tag">{{ interest }}</span>{% else %}<span class="muted">Add interests above.</span>{% endfor %}
@@ -86,7 +91,13 @@
     </section>
     <section class="rail-card">
       <div class="rail-head">{{ icon('shield', 18) }} <h3>Role</h3></div>
-      <p class="rail-copy">{{ 'You can manage events and announcements for ' + officer_club_count|string + ' club(s).' if officer_club_count else 'Join a club to participate. Club officers can create events and post announcements.' }}</p>
+      <p class="rail-copy">
+        {% if officer_club_count %}
+        You can manage events and announcements for {{ officer_club_count }} {{ officer_club_count|pluralize('club') }}.
+        {% else %}
+        Join a club to participate. Club officers can create events and post announcements.
+        {% endif %}
+      </p>
       {% if officer_club_count %}<a class="button button-soft button-block" href="{{ url_for('officer.tools') }}">Open officer tools</a>{% endif %}
     </section>
   </aside>

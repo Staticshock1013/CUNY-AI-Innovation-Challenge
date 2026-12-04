@@ -6,6 +6,7 @@ from typing import Iterable
 from sqlalchemy import or_, select
 
 from .ai.recommend import recommend_for_user
+from .cuny import ALL_CAMPUS
 from .ai.schedule import evaluate_interval, evaluate_weekly
 from .extensions import db
 from .models import Club, UserPreference
@@ -21,6 +22,7 @@ def ensure_preferences(user) -> UserPreference:
         commitment=3,
         meeting_style="Either",
         timezone="America/New_York",
+        campus="BMCC",
     )
     db.session.add(preference)
     db.session.commit()
@@ -83,8 +85,17 @@ def search_clubs(query: str = "", category: str = "", campus: str = "", sort: st
     return clubs
 
 
-def recommend(user, top_n: int = 6):
-    clubs = list(db.session.scalars(select(Club)).all())
+def campus_club_ids(campus: str | None):
+    if not campus or campus == ALL_CAMPUS:
+        return None
+    return [club.id for club in db.session.scalars(select(Club).where(Club.campus == campus)).all()]
+
+
+def recommend(user, top_n: int = 6, campus: str | None = None):
+    statement = select(Club)
+    if campus and campus != ALL_CAMPUS:
+        statement = statement.where(Club.campus == campus)
+    clubs = list(db.session.scalars(statement).all())
     return recommend_for_user(user, clubs, top_n=top_n)
 
 

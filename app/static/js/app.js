@@ -148,6 +148,128 @@
     });
   });
 
+  // Carbon-aligned campus picker
+  document.querySelectorAll("[data-campus-picker]").forEach(function (form) {
+    const trigger = form.querySelector("[data-campus-trigger]");
+    const menu = form.querySelector("[data-campus-menu]");
+    const search = form.querySelector("[data-campus-search]");
+    const options = Array.from(form.querySelectorAll("[data-campus-option]"));
+    const empty = form.querySelector("[data-campus-empty]");
+    if (!trigger || !menu || !search) return;
+
+    function visibleOptions() {
+      return options.filter((option) => !option.hidden);
+    }
+
+    function filterOptions() {
+      const query = (search.value || "").trim().toLowerCase();
+      let visible = 0;
+      options.forEach(function (option) {
+        const haystack = ((option.dataset.label || "") + " " + (option.dataset.fullName || "")).toLowerCase();
+        const matches = !query || haystack.includes(query);
+        option.hidden = !matches;
+        if (matches) visible += 1;
+      });
+      if (empty) empty.hidden = visible > 0;
+    }
+
+    function openMenu() {
+      form.classList.add("is-open");
+      document.body.classList.add("campus-picker-open");
+      menu.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      search.value = "";
+      filterOptions();
+      window.setTimeout(() => search.focus(), 20);
+    }
+
+    function closeMenu(returnFocus) {
+      form.classList.remove("is-open");
+      document.body.classList.remove("campus-picker-open");
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      if (returnFocus) trigger.focus();
+    }
+
+    trigger.addEventListener("click", function () {
+      if (menu.hidden) openMenu();
+      else closeMenu(false);
+    });
+
+    trigger.addEventListener("keydown", function (event) {
+      if (["Enter", " ", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        openMenu();
+      } else if (event.key === "Escape") {
+        closeMenu(false);
+      }
+    });
+
+    search.addEventListener("input", filterOptions);
+    search.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const available = visibleOptions();
+        if (available.length) {
+          const target = event.key === "ArrowDown" ? available[0] : available[available.length - 1];
+          target.focus();
+        }
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const first = visibleOptions()[0];
+        if (first) first.click();
+      } else if (event.key === "Escape") {
+        if (search.value) {
+          search.value = "";
+          filterOptions();
+        } else {
+          closeMenu(true);
+        }
+      }
+    });
+
+    options.forEach(function (option) {
+      option.addEventListener("keydown", function (event) {
+        const available = visibleOptions();
+        const index = available.indexOf(option);
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const next = event.key === "ArrowDown" ? index + 1 : index - 1;
+          if (available[next]) available[next].focus();
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          available[0]?.focus();
+        } else if (event.key === "End") {
+          event.preventDefault();
+          available[available.length - 1]?.focus();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closeMenu(true);
+        } else if (event.key === "Tab") {
+          closeMenu(false);
+        }
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!menu.hidden && !form.contains(event.target)) closeMenu(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !menu.hidden) closeMenu(true);
+    });
+  });
+
+  // Carbon web component buttons do not reliably submit native forms through shadow DOM.
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest?.('cds-button[type="submit"]');
+    if (!button) return;
+    const form = button.closest("form");
+    if (!form) return;
+    event.preventDefault();
+    if (typeof form.requestSubmit === "function") form.requestSubmit();
+    else form.submit();
+  });
+
   // Mark unread dots when notification panel is opened after loading.
   document.body.addEventListener("htmx:afterSwap", function (event) {
     if (event.detail.target?.id === "notificationPanel") {

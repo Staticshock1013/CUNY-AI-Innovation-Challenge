@@ -46,7 +46,7 @@
     {% for club in clubs %}
     <div class="officer-club-row">
       <span class="officer-club-emoji">{{ club.emoji }}</span>
-      <div class="officer-club-copy"><strong>{{ club.name }}</strong><small>{{ club.category }} · {{ club.member_count }} members · {{ club.meeting_label }}</small></div>
+      <div class="officer-club-copy"><strong>{{ club.name }}</strong><small>{{ club.campus_label }} · {{ club.category }} · {{ club.member_count }} {{ club.member_count|pluralize('member') }} · {{ club.meeting_label }}</small></div>
       <a class="button button-soft button-sm" href="{{ url_for('clubs.detail', club_id=club.id) }}">Manage {{ icon('chevron-right', 14) }}</a>
     </div>
     {% else %}

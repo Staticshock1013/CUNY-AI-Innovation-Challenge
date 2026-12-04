@@ -97,6 +97,7 @@ class UserPreference(db.Model):
     commitment = db.Column(db.Integer, default=3, nullable=False)
     meeting_style = db.Column(db.String(40), default="Either", nullable=False)
     timezone = db.Column(db.String(64), default="America/New_York", nullable=False)
+    campus = db.Column(db.String(80), default="BMCC", nullable=False, index=True)
 
     user = db.relationship("User", back_populates="preferences")
     availability_windows = db.relationship(
@@ -109,6 +110,18 @@ class UserPreference(db.Model):
     @property
     def interest_list(self) -> list[str]:
         return [item.strip() for item in self.interests.split(",") if item.strip()]
+
+    @property
+    def campus_label(self) -> str:
+        from .cuny import campus_label
+
+        return campus_label(self.campus, "BMCC")
+
+    @property
+    def campus_full_name(self) -> str:
+        from .cuny import campus_full_name
+
+        return campus_full_name(self.campus, "Borough of Manhattan Community College")
 
 
 class AvailabilityWindow(db.Model):
@@ -174,6 +187,18 @@ class Club(TimestampMixin, db.Model):
     @property
     def officers(self) -> list["Membership"]:
         return [m for m in self.memberships if m.role == ROLE_OFFICER]
+
+    @property
+    def campus_label(self) -> str:
+        from .cuny import campus_label
+
+        return campus_label(self.campus, self.campus or "BMCC")
+
+    @property
+    def campus_full_name(self) -> str:
+        from .cuny import campus_full_name
+
+        return campus_full_name(self.campus, self.campus or "CUNY")
 
     @property
     def meeting_label(self) -> str:

@@ -6,11 +6,15 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}CUNY ClubHub{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/carbon/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/carbon/theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script type="module" src="{{ url_for('static', filename='vendor/carbon/carbon.js') }}"></script>
   <script src="{{ url_for('static', filename='vendor/htmx.min.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
 <body class="app-body">
+<cds-skip-to-content href="#main-content">Skip to main content</cds-skip-to-content>
 {% include "components/_sprite.html" %}
 {% from "components/_ui.html" import icon, avatar, csrf_field %}
 
@@ -92,7 +96,7 @@
         <kbd>⌘ K</kbd>
       </form>
       <div class="topbar-actions">
-        <span class="campus-select">{{ icon('building', 16) }} BMCC {{ icon('chevron-down', 14) }}</span>
+        {% include "components/_campus_picker.html" %}
         <div class="notification-wrap">
           <button class="icon-button bell-button" type="button" id="notificationButton"
                   hx-get="{{ url_for('notifications.panel') }}" hx-target="#notificationPanel" hx-swap="innerHTML"
@@ -106,7 +110,7 @@
       </div>
     </header>
 
-    <main class="page-content">
+    <main class="page-content" id="main-content" tabindex="-1">
       {% block content %}{% endblock %}
     </main>
   </div>
