@@ -3,63 +3,113 @@
 ## System Overview
 
 ```
-┌─────────────────────────────────────┐
-│          Browser / Client           │
-└──────────────┬──────────────────────┘
-               │ HTTP
-┌──────────────▼──────────────────────┐
-│     Spring Boot Backend (8080)      │
-│  - REST API                         │
-│  - Thymeleaf rendering              │
-│  - Business logic                   │
-└──────────────┬──────────────────────┘
-               │ HTTP (internal)
-┌──────────────▼──────────────────────┐
-│     Python AI Service (8000)        │
-│  - Recommendations                  │
-│  - Flyer extraction (OCR/NLP)       │
-│  - Scheduling assistant             │
-│  - Analytics                        │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│          PostgreSQL DB              │
-└─────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│                   Browser / Client                       │
+│            (Carbon Design System UI)                     │
+└─────────────────────┬───────────────────────────────────┘
+                      │ HTTPS
+┌─────────────────────▼───────────────────────────────────┐
+│          Spring Boot Backend  :8080                      │
+│  ┌────────────────┐  ┌────────────────┐                 │
+│  │  REST API      │  │  Thymeleaf     │                 │
+│  │  Controllers   │  │  Templates     │                 │
+│  └────────┬───────┘  └───────-────────┘                 │
+│           │ Service Layer                                │
+│  ┌────────▼───────────────────────────┐                 │
+│  │  Business Logic / JPA Repositories │                 │
+│  └────────┬───────────────────────────┘                 │
+└───────────┼─────────────────────────────────────────────┘
+            │ Internal HTTP
+┌───────────▼─────────────────────────────────────────────┐
+│          Python AI Service  :8000  (FastAPI)             │
+│  ┌────────────────┐  ┌───────────────────────┐          │
+│  │ Recommendations│  │  Flyer Extraction     │          │
+│  │ (collab filter)│  │  (OCR + NLP)          │          │
+│  └────────────────┘  └───────────────────────┘          │
+│  ┌────────────────┐  ┌───────────────────────┐          │
+│  │  Scheduling    │  │  Analytics            │          │
+│  │  Assistant     │  │  Engine               │          │
+│  └────────────────┘  └───────────────────────┘          │
+└───────────┬─────────────────────────────────────────────┘
+            │ JDBC / JPA
+┌───────────▼─────────────────────────────────────────────┐
+│                    PostgreSQL  :5432                      │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ## Component Responsibilities
 
-### Spring Boot Backend
-- Handles all user-facing HTTP requests
-- Manages authentication and session
-- Delegates AI tasks to the Python service via REST
-- Owns the primary database schema
+### Spring Boot Backend (Java 17)
+- Handles all user-facing HTTP requests and session management
+- Manages authentication (Spring Security)
+- Delegates AI tasks to the Python service via synchronous REST calls
+- Owns all database schema and migrations (Flyway)
+- Renders Thymeleaf templates with Carbon component markup
 
-### Python AI Service
-- Stateless microservice called by the backend
+### Python AI Service (FastAPI)
+- Stateless microservice — no DB ownership
 - Runs ML models and NLP pipelines
-- Returns structured JSON responses
+- Exposes a versioned REST API (`/api/v1/ai/`)
+- Returns structured JSON responses to the backend
 
-## Data Flow: Club Recommendation
+### Database (PostgreSQL)
+- Single source of truth for all application data
+- Tables: `students`, `clubs`, `events`, `memberships`, `rsvps`, `flyer_extractions`
 
-1. Student logs in → Spring Boot loads profile
-2. Backend calls `POST /api/ai/recommendations` with student interests
-3. Python service runs collaborative filtering model
-4. Results returned to backend → rendered in Thymeleaf template
+## Data Flows
 
-## Data Flow: Flyer Extraction
+### Club Recommendation Flow
+```
+Student login
+  → Backend loads student profile + interests
+  → POST /api/v1/ai/recommendations {studentId, interests}
+  → Python collab-filter model scores clubs
+  → Ranked club list returned to backend
+  → Rendered on Dashboard via Thymeleaf
+```
 
-1. Club organizer uploads flyer image
-2. Backend stores file, calls `POST /api/ai/flyer`
-3. Python service runs OCR + NLP extraction
-4. Extracted event fields (title, date, location) returned and saved to DB
+### Flyer Extraction Flow
+```
+Organizer uploads image
+  → Backend saves file to /tmp, calls POST /api/v1/ai/flyer
+  → Python: pytesseract OCR → raw text
+  → NLP pipeline extracts title, date, location, description
+  → Structured JSON returned
+  → Backend saves event record to DB
+  → Organizer sees pre-filled event form
+```
+
+### Scheduling Flow
+```
+Student clicks "Add to Calendar"
+  → Backend fetches student's existing events from DB
+  → POST /api/v1/ai/schedule {existingEvents}
+  → Python detects conflicts, suggests alternatives
+  → Response rendered as calendar suggestion UI
+```
 
 ## Technology Choices
 
 | Layer | Technology | Reason |
 |-------|-----------|--------|
-| Backend | Spring Boot (Java 17) | Strong typing, enterprise ecosystem |
-| AI Service | FastAPI (Python) | Fast async, ML library ecosystem |
-| Frontend | Thymeleaf | Server-side rendering, simple deployment |
-| Database | PostgreSQL | Reliable relational store |
-| CI | GitHub Actions | Native GitHub integration |
+| Backend | Spring Boot 3 (Java 17) | Strong typing, enterprise ecosystem, CUNY familiarity |
+| AI Service | FastAPI (Python 3.10) | Fast async, rich ML/NLP library ecosystem |
+| Frontend | Thymeleaf + Carbon DS | Server-side rendering, IBM Carbon accessibility compliance |
+| Database | PostgreSQL 15 | Reliable, open-source relational store |
+| ORM | Spring Data JPA / Hibernate | Standard Java persistence |
+| CI/CD | GitHub Actions | Native GitHub integration |
+| Containerization | Docker Compose (local dev) | Reproducible local environment |
+
+## Deployment (Local Development)
+
+```
+docker-compose up      # starts Postgres
+./run.sh               # starts AI service (port 8000) + Spring Boot (port 8080)
+```
+
+## Security Boundaries
+
+- The Python AI service is **not** exposed to the public internet — only the Spring Boot backend calls it
+- All student data access requires an authenticated session
+- Secrets are injected via environment variables (see `.env.example`)
+- See [SECURITY.md](SECURITY.md) for full threat model
