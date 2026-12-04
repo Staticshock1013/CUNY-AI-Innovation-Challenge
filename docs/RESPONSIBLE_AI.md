@@ -2,82 +2,69 @@
 
 ## Overview
 
-This document describes the responsible AI principles applied to the CUNY AI Innovation Platform. It covers bias mitigation, fairness, privacy, transparency, and opt-out policy in accordance with IBM's AI Ethics guidelines.
+CUNY ClubHub applies responsible AI principles to local OCR flyer extraction, semantic recommendations, schedule compatibility, and club analytics. No external AI provider is required for the core experience.
 
----
+## 1. Transparency
 
-## Principles
+- Recommendations display a match percentage, structured reasons, and factor scores.
+- Flyer extraction shows per-field confidence and raw OCR text.
+- The officer must review and confirm extracted details before publishing.
+- The UI labels AI-assisted features and simulated notifications.
 
-### 1. Transparency
-- The platform discloses to students when AI is being used (e.g., "These clubs are recommended by AI")
-- Recommendation reasons are surfaced to users: _"Recommended because you're interested in Technology"_
-- The `BOB_PROMPT_LOG.md` documents all AI-assisted development decisions
+## 2. Fairness and bias
 
-### 2. Fairness & Bias Mitigation
+- Recommendations use the user's stated interests, text, and availability rather than popularity alone.
+- Club documents include descriptions, announcements, and events rather than only member counts.
+- The interest taxonomy includes categories across technology, arts, business, culture, health, service, and more.
+- Recommendation explanations expose which factors contributed to a result.
+- The engine is deterministic and testable; there is no hidden training pipeline.
 
-**Risk**: Recommendation model may under-recommend clubs from underrepresented categories if training data is imbalanced.
+## 3. Privacy
 
-**Mitigations**:
-- Seed data includes clubs across all categories and campuses proportionally
-- Recommendations are audited by category to ensure no single category dominates
-- Cold-start users (new students) receive interest-based content filtering, not collaborative filtering, to avoid popularity bias
-- Club diversity score is factored into ranking: `final_score = 0.7 * relevance + 0.3 * diversity_boost`
+| Data | Purpose | Storage |
+|---|---|---|
+| Username, display name | Account identity | SQLite |
+| Password | Authentication | Hashed with Werkzeug |
+| Interests, availability | Recommendations and schedule fit | SQLite |
+| Optional phone | SMS preference/validation | SQLite (simulated delivery only) |
+| Optional calendar email | Event calendar records | SQLite (simulated delivery only) |
+| Uploaded flyer | OCR/review | Local `instance/uploads`, excluded from git |
+| RSVP/membership data | Club features/analytics | SQLite |
 
-### 3. Privacy
+- No data is sold or shared with third parties.
+- No real SMS or email is sent by default.
+- Uploaded files are only accessible to the owning officer through authenticated preview routes.
+- Users can use the app without enabling SMS or calendar email.
+- A production deployment should add retention policies and deletion tooling.
 
-**Data collected**:
-| Data Type | Purpose | Retention |
-|-----------|---------|-----------|
-| Name, email | Account authentication | Until account deletion |
-| Campus, interests | Personalized recommendations | Until account deletion |
-| RSVP history | Improving recommendations | 1 year rolling |
-| Flyer images | OCR extraction only | Deleted after extraction |
-| Event engagement | Club analytics | Aggregated, no PII |
+## 4. Human oversight
 
-**Principles**:
-- No student data is sold or shared with third parties
-- Flyer images are processed ephemerally and not stored
-- All PII is encrypted at rest (AES-256)
-- Students can delete their account and all associated data at any time
+- Flyer extraction is a **draft**, never auto-published.
+- Low-confidence fields are highlighted.
+- Officers can correct all fields or discard the extraction.
+- Recommendations are advisory; members choose whether to join.
+- Officers can remove members and manage club content.
 
-### 4. Human Oversight
-- Flyer extraction results are shown to the organizer **before** saving — humans confirm the extracted data
-- Recommendations are advisory only — students choose what to join
-- Admins can remove clubs or flag content without AI interference
+## 5. Reliability and fallback
 
-### 5. Reliability & Safety
-- AI service failures are caught and surfaced gracefully (no silent failures)
-- If the recommendation service is unavailable, the system falls back to showing popular clubs
-- If flyer extraction confidence is below 0.5, the form is returned empty with a warning, not auto-filled
+- If Tesseract is unavailable or OCR fails, the officer receives an error and can use manual event creation.
+- Recommendation logic runs locally; there is no external AI service to fail.
+- Google Calendar links and ICS files are generated locally.
+- Simulated SMS/email is the default so demos work without provider credentials.
+- The Twilio adapter is optional and isolated behind a sender interface.
 
-### 6. Inclusivity
-- UI meets WCAG 2.1 AA (see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md))
-- Recommendations support all 25 CUNY campuses equally
-- Students can opt out of AI-powered features and browse manually
+## 6. Accessibility and inclusive design
 
----
+- Semantic forms, labels, focus states, and inline errors.
+- Keyboard navigation for modals, menus, and mobile navigation.
+- Reduced-motion support and contrast-conscious colors.
+- Responsive layout for desktop and mobile.
+- Notifications include text labels and icons, not color-only meaning.
 
-## Opt-Out Policy
+## 7. Limitations
 
-Students may disable AI recommendations at any time:
-- Navigate to **Settings → Privacy**
-- Toggle **"AI-powered recommendations"** off
-- When disabled, the club directory shows clubs sorted by newest, with no personalization
-
----
-
-## Known Limitations
-
-| Limitation | Impact | Status |
-|-----------|--------|--------|
-| Cold-start problem for new students | Lower recommendation quality on first login | Mitigated with interest-based fallback |
-| OCR accuracy on hand-designed flyers | Some fields may extract incorrectly | Human review required before saving |
-| Small training dataset (hackathon scope) | Model may overfit to popular categories | Addressed with diversity boost |
-
----
-
-## References
-
-- [IBM AI Ethics](https://www.ibm.com/artificial-intelligence/ethics)
-- [IBM Fairness 360 Toolkit](https://aif360.mybluemix.net/)
-- [IBM Equal Access Checker](https://www.ibm.com/able/toolkit/tools/)
+- OCR accuracy varies with flyer design; human review is required.
+- Interest synonyms are curated, not learned from large corpora.
+- Simulated delivery is not a guarantee of real-world delivery.
+- No automated moderation of user-created club names/descriptions yet.
+- No production privacy policy, retention automation, or encryption-at-rest layer is included in the demo.

@@ -1,0 +1,31 @@
+{% from "components/_ui.html" import icon, csrf_field %}
+<span id="navNotificationBadge" class="nav-count nav-count-alert {{ 'is-zero' if not unread_notification_count else '' }}" hx-swap-oob="outerHTML">{{ unread_notification_count }}</span>
+<span id="topNotificationBadge" class="bell-dot {{ 'is-zero' if not unread_notification_count else '' }}" hx-swap-oob="outerHTML">{{ unread_notification_count }}</span>
+<div class="notification-panel-head">
+  <strong>Notifications</strong>
+  <form method="post" action="{{ url_for('notifications.read_all') }}" hx-post="{{ url_for('notifications.read_all') }}" hx-target="#notificationPanel" hx-swap="innerHTML">
+    {{ csrf_field() }}
+    <button class="text-button" type="submit">Mark all read</button>
+  </form>
+</div>
+<div class="notification-panel-list">
+  {% for item in notifications %}
+  <div class="notification-panel-item {{ 'is-unread' if not item.is_read }}">
+    <span class="notification-type {{ 'event' if item.kind == 'event' else 'announcement' }}">{{ icon('calendar' if item.kind == 'event' else 'bell', 15) }}</span>
+    <div>
+      <strong>{{ item.title }}</strong>
+      <p>{{ item.body|truncate(90, true) }}</p>
+      <span>{{ item.created_at|relative }} · {{ item.channel|replace('_', ' ')|title }}</span>
+    </div>
+    {% if not item.is_read %}
+    <form method="post" action="{{ url_for('notifications.read', notification_id=item.id) }}" hx-post="{{ url_for('notifications.read', notification_id=item.id) }}" hx-target="#notificationPanel" hx-swap="innerHTML">
+      {{ csrf_field() }}
+      <button class="icon-button subtle" title="Mark read">{{ icon('check', 14) }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="notification-empty">{{ icon('bell', 20) }} You're all caught up.</div>
+  {% endfor %}
+</div>
+<a class="notification-panel-footer" href="{{ url_for('notifications.index') }}">View all notifications {{ icon('arrow-right', 14) }}</a>

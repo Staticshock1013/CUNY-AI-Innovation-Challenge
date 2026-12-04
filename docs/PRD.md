@@ -1,83 +1,92 @@
-# Product Requirements Document (PRD)
+# Product Requirements Document
 
-## Product: CUNY AI Club & Event Discovery Platform
+## Product
 
-**Version**: 1.1  
-**Status**: Active  
-**Last Updated**: December 2026
+**CUNY ClubHub** — an AI-powered club management and event discovery platform for CUNY students, club members, and club officers.
 
----
+## Problem
 
-## Problem Statement
-
-CUNY students struggle to discover clubs and events that match their interests. Club information is scattered across emails, flyers, and multiple websites, leading to low engagement and missed opportunities for community building.
-
-## Goals
-
-1. Surface relevant clubs and events to students based on their academic and personal interests
-2. Automate event data extraction from flyers using AI (OCR + NLP)
-3. Help students manage scheduling conflicts with an AI scheduling assistant
-4. Provide club organizers with actionable engagement analytics
+Club information is scattered across flyers, emails, and campus websites. Students miss relevant communities and events, while officers spend time manually promoting events and managing rosters.
 
 ## Users
 
-| User Type | Description |
-|-----------|-------------|
-| Student | Browses and joins clubs, discovers events, manages calendar |
-| Club Organizer | Posts events, uploads flyers, views analytics dashboard |
-| Admin | Manages platform users, clubs, and content moderation |
+| User | Needs |
+|---|---|
+| Student member | Discover relevant clubs, join, RSVP, manage schedule and notifications |
+| Club officer | Manage club profile, roster, events, announcements, flyer extraction, analytics |
+| Prospective student | Understand club opportunities and find communities |
 
-## Core Features
+## Goals
 
-### MVP (Phase 1)
-- [x] Student registration and profile setup (interests, major, campus)
-- [x] Club directory with search and category filter
-- [x] AI-powered personalized club recommendations
-- [x] Event flyer upload with automatic detail extraction
-- [x] Carbon Design System UI components
+1. Surface relevant clubs with meaningful explanations and schedule compatibility.
+2. Convert flyers into structured event drafts with local AI.
+3. Make event information calendar-ready with one click.
+4. Give officers simple engagement analytics.
+5. Keep notifications reliable and opt-in, starting with SMS.
 
-### Phase 2
-- [ ] Calendar integration and scheduling assistant
-- [ ] Push/email notifications for recommended events
-- [ ] Analytics dashboard for club organizers
-- [ ] Multi-campus support across all CUNY colleges
+## Core features
 
-### Phase 3
-- [ ] Native mobile app (iOS/Android)
-- [ ] Club chat and messaging
-- [ ] Event attendance verification (QR code check-in)
+### Accounts
+- Unique username + password; no email required for login.
+- Case-insensitive username uniqueness.
+- Optional display name, phone, and calendar email.
+- Per-club Member/Officer roles.
 
-## Functional Requirements
+### Discovery
+- Search and filter by category/campus.
+- Personalized match percentage and explanation factors.
+- Schedule fit using actual availability time ranges.
+- Join/leave instantly.
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-01 | Students can register with CUNY email | P0 |
-| FR-02 | System recommends clubs on first login | P0 |
-| FR-03 | Flyer upload returns extracted event fields in < 5 seconds | P0 |
-| FR-04 | Students can RSVP to events | P1 |
-| FR-05 | Organizers can view RSVP counts and engagement rate | P1 |
-| FR-06 | Scheduling assistant detects time conflicts | P1 |
-| FR-07 | Admin can approve or remove club listings | P2 |
+### Events
+- Officers create events with validation.
+- Members RSVP/un-RSVP.
+- Google Calendar link and `.ics` download.
+- Schedule-fit badge per event.
 
-## Non-Functional Requirements
+### Announcements
+- Officers post updates.
+- Members see announcements and optional SMS alerts.
 
-| ID | Requirement |
-|----|-------------|
-| NFR-01 | Page load < 2 seconds on 4G |
-| NFR-02 | AI service response < 3 seconds |
-| NFR-03 | WCAG 2.1 AA accessibility compliance |
-| NFR-04 | No PII stored without explicit consent |
-| NFR-05 | All API endpoints require authentication |
+### Notifications
+- SMS primary, opt-in with phone validation.
+- Optional calendar email for events only.
+- Event alerts and announcement alerts toggles.
+- Simulated outbox as default; Twilio-ready architecture.
+- In-app notification center.
 
-## Success Metrics
+### AI flyer extraction
+- Officer uploads image/PDF.
+- Local OCR extracts title, date, start/end time, location, category, campus.
+- Confidence scores highlight uncertain fields.
+- Officer edits and publishes.
 
-- 30% of active students receive at least one club recommendation per week
-- Flyer extraction field accuracy ≥ 85%
-- Student-to-club engagement rate increases by 20% over baseline
-- NPS score ≥ 40 after first semester
+### Analytics
+- Officer-only.
+- Engagement score from membership, events, RSVPs, announcements.
+- Category coverage.
 
-## Out of Scope
+## Non-functional requirements
 
-- Payment processing or ticketing
-- Video streaming
-- Integration with CUNY CUNYfirst system (future phase)
+- Responsive one-web-app UI for desktop and mobile.
+- WCAG-conscious semantics and contrast.
+- CSRF protection and server-side authorization.
+- SQLite persistence with a clean seed/reset command.
+- No hard dependency on external AI, SMS, or calendar credentials.
+- Tests for core flows.
+
+## Out of scope
+
+- Real SMS/email delivery without provider credentials.
+- Google OAuth / direct calendar insertion.
+- Payment/ticketing, chat, QR check-in.
+- Native mobile apps.
+- CUNYfirst integration.
+
+## Success measures
+
+- Students can find and join a relevant club in under two minutes.
+- Officers can turn a flyer into a published event in under three minutes.
+- Every event has working calendar links.
+- Recommendations display understandable reasons and score factors.
+- Officer-only actions are blocked for members in tests.

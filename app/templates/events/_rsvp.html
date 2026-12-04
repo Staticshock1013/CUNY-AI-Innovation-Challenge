@@ -1,0 +1,13 @@
+{% from "components/_ui.html" import icon %}
+<div class="rsvp-widget" id="rsvp-{{ event.id }}">
+  {% if event.is_going(current_user) %}
+    <button class="button button-going button-sm" hx-post="{{ url_for('events.rsvp', event_id=event.id) }}" hx-target="#rsvp-{{ event.id }}" hx-swap="outerHTML">
+      {{ icon('check', 15) }} Going
+    </button>
+  {% else %}
+    <button class="button button-primary button-sm" hx-post="{{ url_for('events.rsvp', event_id=event.id) }}" hx-target="#rsvp-{{ event.id }}" hx-swap="outerHTML">
+      RSVP
+    </button>
+  {% endif %}
+  <span class="rsvp-count">{{ event.rsvp_count }} going</span>
+</div>

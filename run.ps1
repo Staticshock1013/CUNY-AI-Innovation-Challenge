@@ -1,15 +1,20 @@
-# run.ps1 — Windows launcher
+# CUNY ClubHub local launcher
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
 
-Write-Host "Starting CUNY AI Innovation Platform..."
+$python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+if (-not (Test-Path $python)) {
+    Write-Host "Creating virtual environment..."
+    python -m venv .venv
+    & $python -m pip install --upgrade pip
+    & $python -m pip install -r requirements.txt
+}
 
-# Start Python AI service
-Write-Host "Starting AI service..."
-Start-Process -NoNewWindow -FilePath "python" -ArgumentList "-m uvicorn app:app --host 0.0.0.0 --port 8000" -WorkingDirectory ".\ai-service"
+$tesseract = "C:\Program Files\Tesseract-OCR\tesseract.exe"
+if (-not $env:TESSERACT_CMD -and (Test-Path $tesseract)) {
+    $env:TESSERACT_CMD = $tesseract
+}
 
-# Start Spring Boot
-Write-Host "Starting Spring Boot backend..."
-Start-Process -NoNewWindow -FilePath ".\mvnw.cmd" -ArgumentList "spring-boot:run"
-
-Write-Host ""
-Write-Host "AI Service: http://localhost:8000"
-Write-Host "Backend:    http://localhost:8080"
+Write-Host "Starting CUNY ClubHub at http://localhost:5000"
+Start-Process "http://localhost:5000" | Out-Null
+& (Join-Path $PSScriptRoot ".venv\Scripts\waitress-serve.exe") --listen=127.0.0.1:5000 wsgi:app

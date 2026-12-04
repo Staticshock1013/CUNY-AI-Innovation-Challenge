@@ -1,0 +1,9 @@
+{% from "components/_ui.html" import empty_state %}
+<div id="clubGrid" class="club-grid">
+  {% for club in clubs %}
+    {% include "clubs/_card.html" %}
+  {% else %}
+    {{ empty_state('No clubs found', 'Try a different search, category, or campus.', 'compass') }}
+  {% endfor %}
+</div>
+<div class="results-count" id="resultsCount">{{ clubs|length }} club{{ '' if clubs|length == 1 else 's' }}</div>

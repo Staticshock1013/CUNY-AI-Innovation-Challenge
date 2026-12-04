@@ -1,118 +1,66 @@
 # Test Report
 
-## Overview
+## Current result
 
-This document describes the testing strategy, test coverage targets, and test cases for the CUNY AI Innovation Platform.
-
-**Status**: In Progress (Hackathon Scope — Phase 1 & 2 tests)
-
----
-
-## Testing Strategy
-
-| Layer | Approach | Tools |
-|-------|---------|-------|
-| Backend unit tests | Test service and repository layers in isolation | JUnit 5, Mockito |
-| Backend integration tests | Test full Spring MVC controller + DB round trip | Spring Boot Test, H2 in-memory |
-| AI service unit tests | Test each service function with mocked inputs | pytest |
-| AI service integration tests | Test FastAPI endpoints end-to-end | pytest + httpx TestClient |
-| Frontend smoke tests | Verify key pages render without errors | Spring MVC Test (MockMvc) |
-
----
-
-## Coverage Targets
-
-| Component | Target |
-|-----------|--------|
-| Java service layer | ≥ 80% line coverage |
-| Java controller layer | ≥ 70% line coverage |
-| Python AI services | ≥ 75% line coverage |
-| Critical paths (auth, flyer, recommendations) | 100% happy path + at least 1 error case |
-
----
-
-## Backend Test Cases
-
-### Auth
-| ID | Test | Expected |
-|----|------|----------|
-| AUTH-01 | Register with valid CUNY email | `201 Created`, student record in DB |
-| AUTH-02 | Register with duplicate email | `409 Conflict` |
-| AUTH-03 | Login with correct credentials | `200 OK`, session cookie set |
-| AUTH-04 | Login with wrong password | `401 Unauthorized` |
-| AUTH-05 | Access protected endpoint without session | `302 Redirect` to login |
-
-### Clubs
-| ID | Test | Expected |
-|----|------|----------|
-| CLUB-01 | `GET /api/v1/clubs` returns all clubs | `200 OK`, array |
-| CLUB-02 | `GET /api/v1/clubs?search=coding` filters results | Returns only matching clubs |
-| CLUB-03 | `GET /api/v1/clubs/{id}` for valid ID | `200 OK`, club object |
-| CLUB-04 | `GET /api/v1/clubs/{id}` for unknown ID | `404 Not Found` |
-| CLUB-05 | `POST /api/v1/clubs/{id}/join` | `200 OK`, membership created |
-| CLUB-06 | Join same club twice | `409 Conflict` |
-
-### Events
-| ID | Test | Expected |
-|----|------|----------|
-| EVT-01 | `GET /api/v1/events` returns upcoming events | `200 OK`, array sorted by date |
-| EVT-02 | `POST /api/v1/events/{id}/rsvp` | `200 OK`, RSVP record created |
-| EVT-03 | Upload valid JPEG flyer | `200 OK`, extracted fields returned |
-| EVT-04 | Upload oversized file (> 5MB) | `400 Bad Request` |
-| EVT-05 | Upload non-image file | `400 Bad Request` |
-
----
-
-## AI Service Test Cases
-
-### Recommendations
-| ID | Test | Expected |
-|----|------|----------|
-| REC-01 | Valid student + interests | Returns list of clubs with scores |
-| REC-02 | Empty interests list | Returns popular clubs as fallback |
-| REC-03 | Unknown studentId | Returns empty list (no error) |
-
-### Flyer Extraction
-| ID | Test | Expected |
-|----|------|----------|
-| FLY-01 | Clear text flyer image | Extracts title, date, location, description |
-| FLY-02 | Stylized/decorative flyer | Returns low confidence score (< 0.5) |
-| FLY-03 | Blank/corrupt image | Returns empty fields, confidence 0 |
-
-### Scheduling
-| ID | Test | Expected |
-|----|------|----------|
-| SCH-01 | No existing events | `hasConflict: false`, slots returned |
-| SCH-02 | Target event overlaps existing | `hasConflict: true`, conflicting event named |
-| SCH-03 | Adjacent events (no overlap) | `hasConflict: false` |
-
-### Analytics
-| ID | Test | Expected |
-|----|------|----------|
-| ANA-01 | Valid clubId | Returns views, rsvps, engagementRate |
-| ANA-02 | Unknown clubId | Returns zeroed metrics |
-
----
-
-## Running Tests
-
-### Java
-```bash
-./mvnw test
-# Coverage report: target/site/jacoco/index.html
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+# 26 passed
 ```
 
-### Python
-```bash
-cd ai-service
-pytest tests/ -v --cov=services --cov-report=term-missing
+Coverage run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --cov=app --cov-report=term-missing
+# TOTAL 78%
 ```
 
----
+## Test areas
 
-## Known Issues
+| Area | Examples |
+|---|---|
+| Authentication | Anonymous redirect, login/logout, bad password, registration without email, short password, duplicate username |
+| Authorization | Member blocked from officer event/announcement/tools/analytics; officer access allowed |
+| Clubs | Join/leave, membership persistence, last-officer protection |
+| Events | RSVP toggle, event creation, announcement creation |
+| Notifications | Settings validation, E.164 normalization, save, read-all, SMS/calendar records generated |
+| Calendar | ICS structure, Google Calendar URL, timezone and encoded fields |
+| AI | Fit/partial/conflict schedule windows, weekly fit, recommendation ranking/explanations, analytics, OCR field extraction |
+| Flyer flow | Upload, extraction draft, review page, publish event, status transition |
+| OCR | Sample flyer extraction and file-signature validation (Tesseract-dependent test) |
 
-| Issue | Severity | Status |
-|-------|---------|--------|
-| Flyer extraction accuracy on hand-designed flyers is ~65% | Medium | In progress — adding image pre-processing |
-| Recommendation model returns identical results for all users (stub) | High | Blocked on training data — using content-filter fallback |
+## Test structure
+
+```
+tests/
+├── conftest.py                     app, client, member, officer fixtures
+├── fixtures/sample_flyer.png       OCR/review fixture
+├── test_auth_and_roles.py          auth, registration, RBAC
+├── test_clubs_events.py            memberships, events, announcements, RSVP
+├── test_calendar_notifications.py  ICS, Google URL, settings, outbox behavior
+└── test_ai.py                      schedule, recommendations, analytics, OCR, flyer flow
+```
+
+## Manual verification
+
+- Demo login as `officer` and `member`.
+- Dashboard, discover, recommendations, events, notifications, preferences, officer tools, analytics.
+- Officer creates an event/announcement; notifications generated.
+- Member joins/leaves and RSVPs.
+- Notification settings save; SMS is primary; calendar email is optional.
+- ICS downloads and Google Calendar links open correctly.
+- Flyer upload → OCR → review → publish.
+- Desktop and mobile responsive layouts.
+
+## Known limitations
+
+- SMS/email delivery is simulated by default. Twilio adapter is implemented but requires credentials.
+- OCR accuracy varies with flyer layout; review form is mandatory.
+- The OCR smoke test is skipped if Tesseract is not installed.
+- No automated browser E2E suite yet; core behavior is covered through Flask test-client integration tests.
+
+## Recommended next tests
+
+- Playwright flows for HTMX interactions and mobile navigation.
+- Twilio adapter with a mocked HTTP client.
+- More OCR fixtures with stylized flyers.
+- Cross-browser accessibility audit.

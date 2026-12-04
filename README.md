@@ -1,61 +1,173 @@
-# CUNY AI Innovation Challenge
+# CUNY ClubHub
 
-An AI-powered platform for CUNY students to discover clubs, events, and campus resources.
+An AI-powered CUNY club and event discovery platform built for the CUNY AI Innovation Challenge. CUNY ClubHub helps students discover clubs, check schedule compatibility, RSVP to events, and receive SMS-first notifications. Club officers can manage clubs, publish events and announcements, extract event details from flyers with local OCR, and review engagement analytics.
 
-## Overview
+## Stack
 
-This project is a full-stack application combining a Java Spring Boot backend with a Python AI microservice to deliver personalized club and event recommendations for CUNY students.
+| Layer | Technology |
+|---|---|
+| Web application | Python 3.12+, Flask 3.1 |
+| Templates | Jinja2 + HTML + custom CSS + HTMX |
+| Database | SQLite + Flask-SQLAlchemy + Flask-Migrate |
+| Authentication | Flask-Login, Flask-WTF, Werkzeug password hashing |
+| AI | Local Tesseract OCR + parser, local semantic recommendation engine, schedule compatibility, analytics |
+| Notifications | Simulated SMS outbox by default; Twilio-ready sender abstraction |
+| Calendar | Google Calendar template links + downloadable `.ics` files |
+| Testing | pytest, Flask test client |
+| Server | Waitress |
 
-## Tech Stack
+No Java, Maven, Spring, PostgreSQL, or separate AI microservice is required.
 
-- **Backend**: Java (Spring Boot)
-- **AI Service**: Python (FastAPI)
-- **Frontend**: Thymeleaf templates + static assets
-- **CI/CD**: GitHub Actions
+## Features
 
-## Getting Started
+- Username + password registration and login; no email is required to create an account.
+- Per-club roles: every account can be a **Member** of one club and an **Officer** of another.
+- Officer-only event creation, announcements, roster management, outbox, and analytics.
+- Instant club joining, member rosters, role promotion/demotion, and event RSVPs.
+- Dashboard with live stats, personalized recommendations, events, and schedule summary.
+- Recommendations use synonym-expanded TF-IDF semantic matching, interest overlap, schedule fit, commitment compatibility, and activity signals.
+- Every recommendation returns structured explanations and score factors, not just a percentage.
+- Schedule compatibility uses actual availability time ranges: `FIT`, `PARTIAL`, or `CONFLICT`.
+- Local AI flyer extraction:
+  - Upload PNG, JPEG, WEBP, or PDF (up to 10 MB).
+  - OCR through Tesseract; field parser extracts title, date, start/end time, location, category, and campus.
+  - Per-field confidence scores and raw OCR text.
+  - Officer reviews and corrects fields before publishing an event.
+- SMS primary notification preferences with optional event-only calendar email.
+- Google Calendar links and `.ics` downloads work without any external API.
+- Simulated SMS/calendar delivery outbox; a Twilio sender can be enabled with environment variables.
+- Responsive desktop + mobile UI matching the CUNY ClubHub reference designs.
+- Accessible forms, keyboard navigation, focus states, ARIA errors, reduced-motion support.
 
-### Prerequisites
+## Quick Start (Windows)
 
-- Java 17+
-- Maven 3.8+
-- Python 3.10+
-- pip
+### 1. Install prerequisites
 
-### Run (Linux/macOS)
+- Python 3.12 or newer
+- Tesseract OCR
+
+```powershell
+winget install --id UB-Mannheim.TesseractOCR --exact --accept-package-agreements --accept-source-agreements
+```
+
+### 2. Install dependencies
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 3. Run
+
+```powershell
+.\run.ps1
+```
+
+The app opens at **http://localhost:5000**. The SQLite database is created automatically at `instance/clubhub.sqlite3` and demo data is seeded on first run.
+
+### Demo accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Officer | `officer` | `Officer123!` |
+| Member | `member` | `Member123!` |
+
+Additional seeded members: `jordan` / `Member123!`, `priya` / `Member123!`.
+
+## Quick Start (Linux/macOS)
 
 ```bash
+chmod +x run.sh
 ./run.sh
 ```
 
-### Run (Windows)
+Install Tesseract with your package manager (for example `sudo apt install tesseract-ocr`) and set `TESSERACT_CMD` if it is not on your PATH.
+
+## Configuration
+
+Copy `.env.example` to `.env` for local overrides. Never commit `.env`.
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Flask session secret |
+| `DATABASE_URL` | Optional SQLite/other SQLAlchemy URL |
+| `TESSERACT_CMD` | Path to the Tesseract executable |
+| `SMS_PROVIDER` | `simulated` (default) or `twilio` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | Optional Twilio SMS delivery |
+| `AUTO_SEED` | Seed demo data on startup (`true` by default) |
+
+## Testing
 
 ```powershell
-./run.ps1
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## Project Structure
+Current suite: **26 passed** (auth, roles, clubs, events, RSVPs, notifications, calendar, OCR, recommendations, schedule, analytics, flyer review flow).
+
+## Project structure
 
 ```
-cuny-ai-innovation-challenge/
-├── src/                  # Java Spring Boot application
-├── ai-service/           # Python AI microservice
-├── docs/                 # Project documentation
-├── data/                 # Datasets and seed data
-└── .github/workflows/    # CI pipeline
+CUNY AI Challenge/
+├── app/
+│   ├── __init__.py          Flask app factory, context, CLI commands
+│   ├── config.py            Environment/test configuration
+│   ├── models.py            SQLite models
+│   ├── forms.py             WTForms + validation
+│   ├── services.py          Shared application queries
+│   ├── main_routes.py       Dashboard, discover, preferences, analytics
+│   ├── auth/                Login, registration, RBAC decorators
+│   ├── clubs/               Club management and memberships
+│   ├── events/              Events, RSVP, ICS and Google Calendar
+│   ├── notifications/       Preferences, outbox, simulated/Twilio senders
+│   ├── ai/
+│   │   ├── ocr.py           Local Tesseract flyer extraction
+│   │   ├── recommend.py     Semantic recommendations + explanations
+│   │   ├── schedule.py      Time-range compatibility
+│   │   └── analytics.py     Club health insights
+│   ├── templates/           Jinja2 + HTMX UI
+│   └── static/              CSS, JS, local SVG artwork
+├── tests/                   pytest suite + sample flyer fixture
+├── docs/                    Architecture, API contracts, design, demo
+├── instance/                Generated database/uploads (gitignored)
+├── requirements.txt
+├── run.ps1 / run.sh
+└── wsgi.py
 ```
 
 ## Documentation
 
-- [Product Requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [API Reference](docs/API.md)
+- [API Contracts](docs/API_CONTRACTS.md)
 - [Design System](docs/DESIGN_SYSTEM.md)
+- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Product Requirements](docs/PRD.md)
+- [Security](docs/SECURITY.md)
+- [Test Report](docs/TEST_REPORT.md)
 - [Demo Script](docs/DEMO_SCRIPT.md)
+- [Responsible AI](docs/RESPONSIBLE_AI.md)
 
-## Contributing
+## Notification behavior
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+- **SMS is the primary channel.** Members opt in with a validated phone number.
+- **Calendar email is optional and event-only.** It stores event calendar links; no external email is sent in the default demo.
+- Publishing an event creates in-app records, simulated SMS records, and optional calendar-email records.
+- Publishing an announcement creates in-app and simulated SMS records only.
+- Officer outbox shows delivery status and recipient records.
+- Twilio can be enabled later without changing notification generation logic.
+
+## AI flyer extraction
+
+The flyer pipeline runs locally:
+
+1. Validate file signature and size.
+2. Render PDF pages or load the image.
+3. Preprocess with Pillow.
+4. OCR with Tesseract.
+5. Parse title, date, time range, location, category, and campus.
+6. Return confidence scores and raw text.
+7. Officer reviews/corrects fields, then publishes the event.
+
+If Tesseract is unavailable or OCR fails, the UI falls back to manual event entry.
 
 ## License
 

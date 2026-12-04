@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon %}
+{% block title %}Notification settings · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">{{ icon('settings', 14) }} Settings</p>
+  <h1>Notification settings</h1>
+  <p>Choose how you hear about events and announcements. SMS is the primary channel; calendar email is optional.</p>
+</div>
+
+<div class="settings-layout">
+  <div class="settings-main">
+    {% include "notifications/_settings_form.html" %}
+  </div>
+  <aside class="settings-rail">
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('phone', 18) }} <h3>How it works</h3></div>
+      <ul class="plain-list">
+        <li><strong>SMS:</strong> event and announcement alerts for clubs you join.</li>
+        <li><strong>Calendar email:</strong> event-only Google Calendar links and .ics files.</li>
+        <li><strong>Simulated:</strong> no real texts or emails are sent in this demo.</li>
+      </ul>
+    </section>
+    <section class="tip-card">
+      <span class="tip-icon">{{ icon('google', 20) }}</span>
+      <div><strong>Google Calendar ready</strong><p>Every event includes a one-click Google Calendar link and a downloadable .ics file.</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

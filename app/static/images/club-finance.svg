@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="360" viewBox="0 0 420 360" role="img" aria-label="Finance">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#047857"/><stop offset="1" stop-color="#34d399"/></linearGradient><pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#ffffff" opacity=".16"/></pattern></defs>
+<rect width="420" height="360" rx="28" fill="url(#g)"/><rect width="420" height="360" rx="28" fill="url(#p)"/>
+<circle cx="360" cy="60" r="90" fill="#ffffff" opacity=".10"/><circle cx="40" cy="330" r="120" fill="#000000" opacity=".10"/>
+<path d="M110 300 L170 240 L205 270 L260 170 L310 210 L310 300 Z M150 160 L170 160 L170 180 L150 180 Z" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+<text x="34" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" opacity=".95">FIN</text>
+<text x="34" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#ffffff" opacity=".85">Finance</text>
+</svg>

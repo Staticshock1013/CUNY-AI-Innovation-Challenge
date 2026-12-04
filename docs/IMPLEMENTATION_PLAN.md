@@ -1,110 +1,70 @@
 # Implementation Plan
 
-**Project**: CUNY AI Innovation Challenge  
-**Timeline**: 4-week sprint (hackathon scope)
+## Delivered
 
----
+### Foundation
+- [x] Flask application factory, blueprints, configuration
+- [x] SQLite + SQLAlchemy models and migration tooling
+- [x] Demo seed command with clubs, users, memberships, events, announcements, notifications
+- [x] Flask-Login, Flask-WTF CSRF, password hashing
+- [x] GitHub Actions CI switched to Python/pytest
+- [x] Replace Java/FastAPI scaffold with the integrated Flask app
+- [x] Responsive CUNY ClubHub shell and design system
 
-## Phase Overview
+### Authentication & roles
+- [x] Username/password registration and login
+- [x] Unique case-insensitive usernames, no required email
+- [x] Per-club Member/Officer memberships
+- [x] Server-side officer authorization
+- [x] Profile and availability preferences
 
-| Phase | Focus | Duration |
-|-------|-------|----------|
-| 1 — Foundation | Project scaffold, CI, DB schema, auth | Week 1 |
-| 2 — Core Features | Club directory, recommendations, flyer extraction | Week 2 |
-| 3 — AI Polish | Scheduling, analytics, UI with Carbon DS | Week 3 |
-| 4 — Demo Prep | Testing, documentation, demo script, cleanup | Week 4 |
+### Clubs & events
+- [x] Discover/search/filter/sort
+- [x] Club create/edit/delete and first-officer assignment
+- [x] Instant join/leave
+- [x] Member roster add/remove/role toggle
+- [x] Event creation and RSVP
+- [x] Announcements
+- [x] Dashboard and recommendation surface
 
----
+### Notifications & calendar
+- [x] SMS-primary preferences with phone validation
+- [x] Optional event-only calendar email
+- [x] In-app notification center and officer outbox
+- [x] Simulated SMS sender
+- [x] Twilio-ready sender adapter
+- [x] Google Calendar links and ICS downloads
 
-## Phase 1 — Foundation (Week 1)
+### AI
+- [x] Local Tesseract OCR flyer extraction
+- [x] Layout-aware title/date/time/location/category parsing
+- [x] Confidence scores and review form
+- [x] Flyer upload → review → publish flow
+- [x] Synonym-expanded TF-IDF semantic recommendations
+- [x] Structured explanations and score factors
+- [x] Time-range schedule compatibility (`FIT`/`PARTIAL`/`CONFLICT`)
+- [x] Club health analytics
 
-### Backend
-- [x] Spring Boot project scaffold (`pom.xml`, application structure)
-- [x] PostgreSQL schema: `students`, `clubs`, `events`, `memberships`, `rsvps`
-- [ ] Spring Security: registration, login, session management
-- [ ] Flyway migrations for DB schema
-- [ ] Basic `ClubController` and `EventController` with stub responses
+### Quality
+- [x] 26 pytest tests covering auth, roles, clubs, events, RSVP, notifications, calendar, OCR, recommendations, schedule, analytics, and flyer review
+- [x] Sample flyer fixture
+- [x] Documentation refreshed for Flask/SQLite/custom design
 
-### AI Service
-- [x] FastAPI app scaffold (`app.py`, `requirements.txt`)
-- [x] Service stubs: `recommendations.py`, `flyer_extraction.py`, `scheduling.py`, `analytics.py`
-- [ ] `/health` endpoint + Docker-ready setup
+## Next steps
 
-### Infrastructure
-- [x] GitHub repo + `.gitignore` + `.env.example`
-- [x] GitHub Actions CI workflow (Java + Python)
-- [x] `run.sh` / `run.ps1` launchers
+- [ ] Optional Google Calendar OAuth insertion (links/ICS already work)
+- [ ] Optional SMTP calendar email delivery
+- [ ] Twilio production verification and delivery callbacks
+- [ ] Expand OCR test coverage with stylized real-world flyers
+- [ ] Add Playwright browser E2E tests
+- [ ] Add deployment configuration for a hosted environment
 
----
+## Risks
 
-## Phase 2 — Core Features (Week 2)
-
-### Backend
-- [ ] `GET /api/v1/clubs` — club listing with search + category filter
-- [ ] `POST /api/v1/clubs/{id}/join` — club membership
-- [ ] `GET /api/v1/events` — event listing
-- [ ] `POST /api/v1/events/rsvp` — RSVP to event
-- [ ] `POST /api/v1/events/flyer` — delegate to AI service, save result
-
-### AI Service
-- [ ] `POST /api/v1/ai/flyer` — pytesseract OCR + spaCy NLP extraction
-- [ ] `POST /api/v1/ai/recommendations` — scikit-learn collaborative filtering stub with seed data
-- [ ] Unit tests for both services
-
-### Frontend
-- [ ] Carbon DS layout: header, 16-column grid, footer
-- [ ] Club directory page (search + filter + Club Tiles)
-- [ ] Event flyer upload page (drop zone + extraction result panel)
-
----
-
-## Phase 3 — AI Polish (Week 3)
-
-### AI Service
-- [ ] Improve recommendation model with interest-based content filtering
-- [ ] `POST /api/v1/ai/schedule` — conflict detection logic
-- [ ] `GET /api/v1/ai/analytics/{clubId}` — engagement metrics
-
-### Backend
-- [ ] `GET /api/v1/clubs/{id}/analytics` — organizer analytics endpoint
-- [ ] `GET /api/v1/students/me/schedule` — student calendar view
-
-### Frontend
-- [ ] Student dashboard: "Recommended for You" strip
-- [ ] Scheduling conflict modal (Carbon Modal)
-- [ ] Organizer analytics dashboard (Carbon DataTable + BarChart)
-- [ ] WCAG 2.1 AA audit and fixes
-
----
-
-## Phase 4 — Demo Prep (Week 4)
-
-- [ ] End-to-end integration testing (happy path)
-- [ ] Seed database with realistic CUNY club and event data
-- [ ] Load sample flyer (`data/sample_flyer.png`) for demo
-- [ ] Final DEMO_SCRIPT.md walkthrough rehearsal
-- [ ] Update all documentation
-- [ ] Tag release `v1.0.0` on GitHub
-- [ ] Record 2-minute demo video (optional)
-
----
-
-## Risks & Mitigations
-
-| Risk | Likelihood | Mitigation |
-|------|-----------|------------|
-| OCR accuracy low on stylized flyers | Medium | Add pre-processing (contrast, resize) + fallback to manual entry |
-| Recommendation cold-start (no interaction data) | High | Use interest-based content filtering as fallback |
-| Spring Boot + Python service latency | Low | Use async calls; show Carbon `InlineLoading` spinner |
-| CUNY email verification not available | Medium | Accept any valid email format for hackathon scope |
-
----
-
-## Team Roles (Suggested)
-
-| Role | Responsibilities |
-|------|-----------------|
-| Backend Lead | Spring Boot, DB schema, auth, REST controllers |
-| AI/ML Lead | Python service, OCR pipeline, recommendation model |
-| Frontend Lead | Thymeleaf templates, Carbon DS integration |
-| DevOps / Docs | CI pipeline, seed data, documentation, demo |
+| Risk | Mitigation |
+|---|---|
+| Stylized flyers reduce OCR accuracy | Preprocessing, confidence display, manual review/fallback |
+| No interaction history for recommendations | Interest/semantic content filtering + availability |
+| Simulated notifications could be mistaken for real | UI labels and README state clearly |
+| SQLite concurrency | Suitable for demo; switch database URL for production |
+| Python package compatibility | Pinned requirements and tests |

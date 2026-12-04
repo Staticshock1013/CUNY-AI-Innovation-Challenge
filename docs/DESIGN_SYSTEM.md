@@ -1,114 +1,70 @@
 # Design System
 
-## Overview
+CUNY ClubHub uses a custom responsive design inspired by the supplied reference screens: a deep navy sidebar, bright blue actions, white cards on a cool gray background, photo-like category artwork, and clear match/fit badges.
 
-The CUNY AI Innovation Platform uses **IBM Carbon Design System** (v11) for all UI components. Carbon provides accessible, production-ready React/Web components. We use the Thymeleaf server-side rendered version with Carbon's vanilla CSS + CDN assets.
-
----
-
-## Carbon Integration
-
-- CDN: `@carbon/styles` v11 via unpkg
-- Icons: `@carbon/icons` SVG sprite
-- Grid: Carbon's 16-column responsive grid
-
-See [CARBON_INTEGRATION.md](CARBON_INTEGRATION.md) for setup details and component usage patterns.
-
----
-
-## Colors
-
-We use Carbon's built-in `g10` (light) theme. Custom brand overrides:
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--cds-brand-01` | `#003399` | CUNY blue — primary actions |
-| `--cds-brand-02` | `#ffcc00` | CUNY gold — highlights, badges |
-| `--cds-ui-background` | `#ffffff` | Page background |
-| `--cds-text-primary` | `#1a1a1a` | Body text |
-| `--cds-text-secondary` | `#6b7280` | Captions, metadata |
-| `--cds-ui-04` | `#e5e7eb` | Borders, dividers |
-| `--cds-support-error` | `#dc2626` | Validation errors |
-| `--cds-support-success` | `#16a34a` | Confirmations |
-
----
-
-## Typography
-
-Carbon's default type scale is used. Project-specific assignments:
-
-| Carbon Token | Size | Use |
-|-------------|------|-----|
-| `productive-heading-06` | 2rem | Page titles (h1) |
-| `productive-heading-04` | 1.5rem | Section headings (h2) |
-| `productive-heading-02` | 1.25rem | Card headings (h3) |
-| `body-long-01` | 1rem | Default body text |
-| `helper-text-01` | 0.75rem | Form hints, metadata |
-
-Font family: `IBM Plex Sans` (loaded via Carbon CDN)
-
----
-
-## Spacing
-
-Carbon 8px base grid. Standard spacers used in this project:
+## Design tokens
 
 | Token | Value | Use |
-|-------|-------|-----|
-| `$spacing-03` | 8px | Tight gaps |
-| `$spacing-05` | 16px | Component padding |
-| `$spacing-06` | 24px | Card padding |
-| `$spacing-08` | 32px | Section gaps |
-| `$spacing-10` | 48px | Page section margins |
+|---|---|---|
+| `--navy` | `#081f3d` | Sidebar, dark surfaces |
+| `--navy-2` | `#0b2a4a` | Sidebar gradient |
+| `--blue` | `#0b63f6` | Primary actions, active nav |
+| `--blue-soft` | `#e8f0ff` | Secondary buttons, icon tiles |
+| `--bg` | `#f4f7fc` | Page background |
+| `--surface` | `#ffffff` | Cards, panels |
+| `--text` | `#0f172a` | Primary text |
+| `--muted` | `#64748b` | Metadata |
+| `--border` | `#e2e8f0` | Borders and dividers |
+| `--green` | `#0f9f6e` | Fit/match success |
+| `--amber` | `#d97706` | Warnings, partial overlap |
+| `--red` | `#dc2626` | Errors, conflicts |
+| `--violet` | `#7c3aed` | Officer accents, AI badges |
 
----
+Spacing follows an 8px base with 12/16/20/24/32px gaps. Cards use 14–22px radii and light shadows. Typography is an Inter-style system stack.
 
-## Components
+## Layout
 
-### Used Carbon Components
+- **Desktop:** fixed 274px sidebar; sticky topbar; content max-width 1540px; dashboard with a main column and 330px right rail.
+- **Tablet:** sidebars and rails stack; club grids move to two columns.
+- **Mobile:** off-canvas sidebar drawer; fixed bottom navigation; single-column cards; shorter hero; modals become near-full-width.
+- **Auth:** split navy-branded panel and white form panel on desktop; compact brand header and form on mobile.
 
-| Component | Carbon Name | Usage |
-|-----------|------------|-------|
-| Navigation bar | `Header` | Top navigation |
-| Search input | `Search` | Club/event search |
-| Club card | `Tile` | Club listing card |
-| Button | `Button` | Primary / secondary actions |
-| Notification | `InlineNotification` | Success/error feedback |
-| Form input | `TextInput` | Registration, event forms |
-| Dropdown | `Dropdown` | Category filter |
-| Data table | `DataTable` | Analytics view |
-| Modal | `Modal` | Confirm RSVP |
-| Tag / Badge | `Tag` | Category labels |
-| Loading | `InlineLoading` | AI processing states |
-| Progress indicator | `ProgressIndicator` | Multi-step onboarding |
+## Core components
 
-### Custom Components
-
-| Component | File | Description |
-|-----------|------|-------------|
-| Club Card | `src/main/resources/static/components/club-card.html` | Extends Carbon Tile with RSVP action |
-| AI Recommendation Strip | `src/main/resources/templates/fragments/recommendations.html` | Horizontal scroll of recommended clubs |
-| Flyer Uploader | `src/main/resources/templates/fragments/flyer-upload.html` | Drop zone + extraction result panel |
-
----
+| Component | Usage |
+|---|---|
+| Sidebar + mobile nav | Global navigation, role-aware officer tools, notification badge |
+| Topbar | Search, campus chip, notification bell, profile |
+| Hero | Welcome, interests, campus stats |
+| Stat cards | My Clubs, Upcoming Events, Recommendations |
+| Recommendation card | Artwork, match %, tags, explanation, join state |
+| Event card | Date badge, title, time/location, schedule fit, RSVP, Google Calendar, ICS |
+| Club card | Artwork, category, match %, meeting schedule, membership state |
+| Quick actions | Find clubs, browse events, upload flyer, settings |
+| Notification panel | Bell dropdown and full notification history |
+| Notification settings | SMS primary, calendar email optional, alert types |
+| Toggle switch | Accessible checkbox switch for preferences |
+| Officer tools | Flyer upload, create event, announcements, outbox, analytics |
+| Flyer review | Confidence chips, pre-filled form, raw OCR text, source preview |
+| Analytics card | Health score, member/event/RSVP metrics, insights |
+| Toasts | Success, info, error feedback |
+| Empty states | Contextual guidance when lists are empty |
 
 ## Accessibility
 
-- All components follow WCAG 2.1 AA (Carbon compliant by default)
-- Minimum contrast ratio: 4.5:1 for body text
-- All form inputs have associated `<label>` elements
-- Focus rings are always visible
-- ARIA roles provided by Carbon components
+- Semantic headings and landmarks.
+- Visible focus rings and keyboard-operable dialogs/menus.
+- Form labels and inline errors; error text tied to fields.
+- ARIA live toast region.
+- Sufficient text contrast; no meaning conveyed by color alone (fit badges include icons and labels).
+- `prefers-reduced-motion` disables animations.
+- Responsive verification at approximately 1440, 1024, 768, and 390 px.
 
----
+## HTMX interaction rules
 
-## Iconography
-
-Use Carbon Icons (SVG sprite). Common icons used:
-
-- `add` — Join club CTA
-- `calendar` — RSVP / scheduling
-- `upload` — Flyer upload
-- `chart-bar` — Analytics
-- `notification` — Alerts
-- `user-avatar` — Profile
+- Preserve stable fragment IDs.
+- Update only the relevant card/panel.
+- Use out-of-band swaps for global counters.
+- Use server-rendered state, not optimistic client state.
+- Provide normal POST/redirect behavior for primary forms.
+- Show validation errors inline and a toast for successful actions.

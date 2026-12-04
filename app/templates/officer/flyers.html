@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, empty_state %}
+{% block title %}Upload flyer · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">{{ icon('wand', 14) }} AI flyer extraction</p>
+  <h1>Turn a flyer into an event</h1>
+  <p>Upload an image or PDF. Local OCR extracts event details, then you review and publish.</p>
+</div>
+
+<div class="flyer-layout">
+  <div class="flyer-main">
+    <form method="post" enctype="multipart/form-data" class="panel flyer-form" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-section">
+        <h2>1. Choose a club</h2>
+        <label class="field">
+          <span class="field-label">Publishing as</span>
+          {{ form.club_id(class_="input") }}
+          {% for error in form.club_id.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </label>
+      </div>
+      <div class="form-section">
+        <h2>2. Upload the flyer</h2>
+        <label class="dropzone" for="file">
+          <span class="dropzone-icon">{{ icon('upload', 30) }}</span>
+          <span class="dropzone-title">Drop a flyer here or tap to choose a file</span>
+          <span class="dropzone-copy">PNG, JPG, WEBP, or PDF · up to 10 MB</span>
+          {{ form.file(id="file") }}
+        </label>
+        {% for error in form.file.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <p class="form-note">{{ icon('lock', 15) }} Files are stored locally and only visible to you. OCR runs locally with Tesseract.</p>
+      </div>
+      <div class="form-actions">
+        <span class="form-note">{{ icon('sparkles', 15) }} Extraction takes a few seconds.</span>
+        <button class="button button-primary" type="submit">{{ icon('wand', 17) }} Extract event details</button>
+      </div>
+    </form>
+
+    <section class="panel">
+      <div class="section-head">
+        <div><p class="eyebrow">{{ icon('clock', 14) }} Recent</p><h2>Your flyer extractions</h2></div>
+      </div>
+      <div class="extraction-list">
+        {% for extraction in extractions %}
+        <div class="extraction-row">
+          <span class="extraction-icon">{{ icon('wand', 17) }}</span>
+          <div class="extraction-copy">
+            <strong>{{ extraction.fields_json.get('title', extraction.filename) }}</strong>
+            <small>{{ extraction.filename }} · {{ extraction.created_at|relative }}</small>
+          </div>
+          <span class="status-chip {{ extraction.status|lower }}">{{ extraction.status|title }}</span>
+          {% if extraction.status == 'EXTRACTED' %}
+          <a class="button button-soft button-sm" href="{{ url_for('officer.review', extraction_id=extraction.id) }}">Review</a>
+          {% endif %}
+        </div>
+        {% else %}
+          {{ empty_state('No flyers yet', 'Your first extraction will appear here.', 'wand') }}
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="flyer-rail">
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('info', 18) }} <h3>How it works</h3></div>
+      <ol class="step-list">
+        <li><strong>Upload</strong><span>A clear photo or PDF works best.</span></li>
+        <li><strong>Extract</strong><span>Local OCR reads the flyer and parses event fields.</span></li>
+        <li><strong>Review</strong><span>Low-confidence fields are highlighted for correction.</span></li>
+        <li><strong>Publish</strong><span>Creates the event and queues SMS/calendar records.</span></li>
+      </ol>
+    </section>
+    <section class="tip-card">
+      <span class="tip-icon">{{ icon('phone', 20) }}</span>
+      <div><strong>Notifications included</strong><p>Publishing an event sends simulated SMS alerts and optional calendar-email records.</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}CUNY ClubHub{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="{{ url_for('static', filename='vendor/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="app-body">
+{% include "components/_sprite.html" %}
+{% from "components/_ui.html" import icon, avatar, csrf_field %}
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">{{ icon('graduation', 28) }}</span>
+      <div class="brand-text">
+        <strong>CUNY <em>ClubHub</em></strong>
+        <span>Your Campus, Connected.</span>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="nav-item {{ 'is-active' if request.endpoint == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">
+        {{ icon('home') }}<span>Home</span>
+      </a>
+      <a class="nav-item {{ 'is-active' if request.endpoint == 'main.discover' or request.endpoint == 'main.recommendations' }}" href="{{ url_for('main.discover') }}">
+        {{ icon('compass') }}<span>Discover</span>
+      </a>
+      <a class="nav-item {{ 'is-active' if request.endpoint and request.endpoint.startswith('events.') }}" href="{{ url_for('events.index') }}">
+        {{ icon('calendar') }}<span>Events</span>
+      </a>
+      <a class="nav-item {{ 'is-active' if request.endpoint and request.endpoint.startswith('clubs.') and request.endpoint not in ['clubs.create'] }}" href="{{ url_for('main.discover', my='1') }}">
+        {{ icon('users') }}<span>My Clubs</span>
+        <span class="nav-count {{ 'is-zero' if not my_clubs_count else '' }}" id="navMyClubsCount">{{ my_clubs_count }}</span>
+      </a>
+      <a class="nav-item {{ 'is-active' if request.endpoint and request.endpoint.startswith('notifications.') }}" href="{{ url_for('notifications.index') }}">
+        {{ icon('bell') }}<span>Notifications</span>
+        <span class="nav-count nav-count-alert {{ 'is-zero' if not unread_notification_count else '' }}" id="navNotificationBadge">{{ unread_notification_count }}</span>
+      </a>
+      <a class="nav-item {{ 'is-active' if request.endpoint == 'main.preferences' }}" href="{{ url_for('main.preferences') }}">
+        {{ icon('settings') }}<span>Preferences</span>
+      </a>
+
+      {% if officer_club_count %}
+      <div class="nav-section">
+        <span class="nav-section-label">Officer Tools</span>
+        <a class="nav-item {{ 'is-active' if request.endpoint == 'officer.tools' }}" href="{{ url_for('officer.tools') }}">
+          {{ icon('shield') }}<span>Officer Dashboard</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if request.endpoint == 'officer.flyers' or request.endpoint == 'officer.review' }}" href="{{ url_for('officer.flyers') }}">
+          {{ icon('wand') }}<span>Upload Flyer (AI)</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if request.endpoint == 'officer.outbox' }}" href="{{ url_for('officer.outbox') }}">
+          {{ icon('mail') }}<span>Outbox (Simulated)</span>
+        </a>
+        <a class="nav-item {{ 'is-active' if request.endpoint == 'main.analytics' }}" href="{{ url_for('main.analytics') }}">
+          {{ icon('chart') }}<span>Analytics</span>
+        </a>
+      </div>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="profile-chip" href="{{ url_for('main.preferences') }}">
+        {{ avatar(current_user, 'sm') }}
+        <span class="profile-copy">
+          <strong>{{ current_user.display_name }}</strong>
+          <small>{{ 'Club Officer' if officer_club_count else 'Student' }}</small>
+        </span>
+        {{ icon('chevron-right', 16) }}
+      </a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="logout-form">
+        {{ csrf_field() }}
+        <button class="icon-text-button" type="submit">{{ icon('logout', 17) }} Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" data-sidebar-close></div>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button class="mobile-menu" type="button" data-sidebar-toggle aria-label="Open navigation">{{ icon('menu') }}</button>
+      <form class="global-search" action="{{ url_for('main.discover') }}" method="get" role="search">
+        {{ icon('search', 19) }}
+        <input type="search" name="q" placeholder="Search clubs, events, or campus opportunities..." value="{{ request.args.get('q', '') if request.endpoint == 'main.discover' else '' }}" aria-label="Search">
+        <kbd>⌘ K</kbd>
+      </form>
+      <div class="topbar-actions">
+        <span class="campus-select">{{ icon('building', 16) }} BMCC {{ icon('chevron-down', 14) }}</span>
+        <div class="notification-wrap">
+          <button class="icon-button bell-button" type="button" id="notificationButton"
+                  hx-get="{{ url_for('notifications.panel') }}" hx-target="#notificationPanel" hx-swap="innerHTML"
+                  aria-label="Notifications">
+            {{ icon('bell', 21) }}
+            <span class="bell-dot {{ 'is-zero' if not unread_notification_count else '' }}" id="topNotificationBadge">{{ unread_notification_count }}</span>
+          </button>
+          <div class="notification-popover" id="notificationPanel"></div>
+        </div>
+        <a class="topbar-profile" href="{{ url_for('main.preferences') }}">{{ avatar(current_user, 'sm') }}</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <a class="{{ 'is-active' if request.endpoint == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">{{ icon('home') }}<span>Home</span></a>
+  <a class="{{ 'is-active' if request.endpoint == 'main.discover' }}" href="{{ url_for('main.discover') }}">{{ icon('compass') }}<span>Discover</span></a>
+  <a class="{{ 'is-active' if request.endpoint and request.endpoint.startswith('events.') }}" href="{{ url_for('events.index') }}">{{ icon('calendar') }}<span>Events</span></a>
+  <a class="{{ 'is-active' if request.endpoint and request.endpoint.startswith('clubs.') }}" href="{{ url_for('main.discover', my='1') }}">{{ icon('users') }}<span>My Clubs</span></a>
+  <a class="{{ 'is-active' if request.endpoint and request.endpoint.startswith('notifications.') }}" href="{{ url_for('notifications.index') }}">{{ icon('bell') }}<span>Alerts</span>{% if unread_notification_count %}<i class="mobile-dot"></i>{% endif %}</a>
+</nav>
+
+<div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="toast toast-{{ category }}" role="status">
+    <span class="toast-icon">{{ icon('check-circle' if category == 'success' else ('alert' if category == 'error' else 'info'), 18) }}</span>
+    <span>{{ message }}</span>
+    <button type="button" class="toast-close" aria-label="Dismiss">{{ icon('x', 15) }}</button>
+  </div>
+  {% endfor %}
+</div>
+</body>
+</html>

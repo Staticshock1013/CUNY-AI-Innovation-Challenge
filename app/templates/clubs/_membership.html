@@ -1,0 +1,18 @@
+{% from "components/_ui.html" import icon, csrf_field %}
+<div class="membership-widget" id="membership-{{ club.id }}">
+  <span class="member-count">{{ icon('users', 15) }} {{ club.member_count }} members</span>
+  {% if request.headers.get('HX-Request') == 'true' %}
+  <span id="navMyClubsCount" class="nav-count {{ 'is-zero' if not my_clubs_count else '' }}" hx-swap-oob="outerHTML">{{ my_clubs_count }}</span>
+  {% endif %}
+  {% if current_user.is_officer_of(club.id) %}
+    <span class="role-pill role-officer">{{ icon('shield', 13) }} Officer</span>
+  {% elif current_user.is_member_of(club.id) %}
+    <button class="button button-soft button-sm" hx-post="{{ url_for('clubs.leave', club_id=club.id) }}" hx-target="#membership-{{ club.id }}" hx-swap="outerHTML">
+      {{ icon('check', 15) }} Joined
+    </button>
+  {% else %}
+    <button class="button button-primary button-sm" hx-post="{{ url_for('clubs.join', club_id=club.id) }}" hx-target="#membership-{{ club.id }}" hx-swap="outerHTML">
+      {{ icon('plus', 15) }} Join
+    </button>
+  {% endif %}
+</div>

@@ -1,0 +1,60 @@
+{% from "components/_ui.html" import icon %}
+<div id="settingsCard">
+  <form method="post" action="{{ url_for('notifications.settings') }}" class="settings-form"
+        hx-post="{{ url_for('notifications.settings') }}" hx-target="#settingsCard" hx-swap="outerHTML">
+    {{ form.hidden_tag() }}
+    <section class="panel settings-panel">
+      <div class="settings-panel-head">
+        <span class="settings-icon blue">{{ icon('phone', 20) }}</span>
+        <div><h2>SMS notifications</h2><p>Primary channel for event and announcement alerts.</p></div>
+        <label class="switch">
+          {{ form.sms_opt_in() }}<span class="switch-slider"></span>
+          <span class="sr-only">Enable SMS notifications</span>
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label">Mobile phone</span>
+        {{ form.phone(class_="input", placeholder="(212) 555-0147", inputmode="tel") }}
+        {% for error in form.phone.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <span class="field-hint">Standard message rates may apply. SMS delivery is simulated in this demo.</span>
+      </label>
+    </section>
+
+    <section class="panel settings-panel">
+      <div class="settings-panel-head">
+        <span class="settings-icon violet">{{ icon('mail', 20) }}</span>
+        <div><h2>Calendar email</h2><p>Optional. Used only to send event calendar links and invitations.</p></div>
+        <label class="switch">
+          {{ form.calendar_email_opt_in() }}<span class="switch-slider"></span>
+          <span class="sr-only">Enable calendar email</span>
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label">Email address</span>
+        {{ form.email(class_="input", placeholder="you@example.com", inputmode="email") }}
+        {% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <span class="field-hint">Google Calendar links and .ics downloads work without email delivery. Email records are simulated.</span>
+      </label>
+    </section>
+
+    <section class="panel settings-panel">
+      <div class="settings-panel-head">
+        <span class="settings-icon green">{{ icon('bell', 20) }}</span>
+        <div><h2>Alert types</h2><p>Choose which club updates reach your notification center.</p></div>
+      </div>
+      <label class="switch-row">
+        <span class="switch-copy"><strong>Event alerts</strong><small>New events and RSVP reminders from your clubs.</small></span>
+        <span class="switch">{{ form.event_alerts() }}<span class="switch-slider"></span></span>
+      </label>
+      <label class="switch-row">
+        <span class="switch-copy"><strong>Announcement alerts</strong><small>Important updates posted by club officers.</small></span>
+        <span class="switch">{{ form.announcement_alerts() }}<span class="switch-slider"></span></span>
+      </label>
+    </section>
+
+    <div class="form-actions">
+      <span class="form-note">{{ icon('info', 15) }} SMS is the primary channel. Calendar email only covers events.</span>
+      <button class="button button-primary" type="submit">{{ icon('check', 17) }} {{ form.submit.label.text }}</button>
+    </div>
+  </form>
+</div>

@@ -1,39 +1,67 @@
 # AGENTS.md — AI Agent Guidelines
 
-This file provides context and instructions for AI coding agents (e.g. GitHub Copilot, Bob, Cursor) working in this repository.
+This file gives AI coding agents context for working in this repository.
 
 ## Project Purpose
 
-An AI-powered CUNY club and event discovery platform. The system recommends clubs, extracts event details from flyers, assists with scheduling, and surfaces analytics for student organizations.
+CUNY ClubHub is an AI-powered college club management and event discovery platform. Students discover clubs and events, get semantic recommendations, check schedule fit, join clubs, RSVP, and manage SMS-first notifications. Club officers manage clubs, publish events and announcements, extract event details from flyers with local OCR, and review analytics.
 
 ## Repository Layout
 
 | Path | Description |
 |------|-------------|
-| `src/` | Java Spring Boot backend |
-| `ai-service/` | Python FastAPI AI microservice |
-| `docs/` | Architecture, API, and design docs |
-| `data/` | Seed data and datasets |
-| `.github/workflows/` | CI pipeline definitions |
+| `app/` | Flask application factory, models, forms, routes, templates, static assets |
+| `app/ai/` | Local OCR, semantic recommendations, schedule compatibility, analytics |
+| `app/templates/` | Jinja2 templates and HTMX fragments |
+| `app/static/` | Custom CSS, JS, local SVG artwork, vendored HTMX |
+| `tests/` | pytest suite and sample flyer fixture |
+| `docs/` | Architecture, API contracts, design system, PRD, security, demo |
+| `data/` | Small seed/research data only |
+| `instance/` | Generated SQLite database and uploads — never commit |
 
 ## Key Conventions
 
-- Java package root: `edu.cuny.aichallenge`
-- Python service base URL: `http://localhost:8000`
-- Spring Boot runs on port `8080`
-- All AI endpoints live under `/api/ai/`
+- Python package root: `app`
+- App factory: `create_app()` in `app/__init__.py`
+- Flask runs locally on `http://localhost:5000` through Waitress
+- Database: SQLite at `instance/clubhub.sqlite3`
+- AI modules are inside the web app; there is **no separate AI microservice**
+- Templates use Jinja2 + HTMX; no JavaScript framework
+- Authentication: username/password only; email is never required for login
+- Roles are **per club**: `MEMBER` and `OFFICER`
 
-## AI Service Modules
+## Architecture Rules
 
-| Module | File | Responsibility |
-|--------|------|----------------|
-| Recommendations | `ai-service/services/recommendations.py` | Personalized club/event suggestions |
-| Flyer Extraction | `ai-service/services/flyer_extraction.py` | OCR + NLP on event flyers |
-| Scheduling | `ai-service/services/scheduling.py` | Conflict detection and calendar suggestions |
-| Analytics | `ai-service/services/analytics.py` | Engagement metrics and trend analysis |
+- Do not add Java, Spring, Maven, PostgreSQL, Thymeleaf, Carbon, or a separate FastAPI service.
+- Keep AI logic testable as pure Python functions in `app/ai/`.
+- Officer authorization must be enforced server-side, not only hidden in templates.
+- Use `officer_required` / `require_officer()` for officer routes.
+- Preserve CSRF protection on all state-changing requests.
+- Keep notification delivery behind the `SmsSender` interface; simulated delivery is the default.
+- Google Calendar links and `.ics` downloads must remain functional without external credentials.
+- Keep the UI responsive and accessible.
 
 ## Do Not
 
-- Hardcode credentials — use `.env` / environment variables
-- Commit large binary files or datasets to the repo
-- Break existing REST API contracts without updating `docs/API.md`
+- Commit `.env`, secrets, `instance/`, uploaded flyers, SQLite files, or virtualenvs.
+- Hardcode credentials.
+- Break documented routes/contracts without updating `docs/API_CONTRACTS.md`.
+- Remove the simulated notification fallback.
+- Introduce a real external AI/notification provider as a hard dependency.
+
+## Commands
+
+```powershell
+# install
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# run
+.\run.ps1
+
+# test
+.\.venv\Scripts\python.exe -m pytest -q
+
+# reset demo database
+.\.venv\Scripts\python.exe -m flask --app wsgi reset-db
+```

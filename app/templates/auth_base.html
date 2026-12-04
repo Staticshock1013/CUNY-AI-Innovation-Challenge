@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}CUNY ClubHub{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="auth-body">
+{% include "components/_sprite.html" %}
+{% from "components/_ui.html" import icon, csrf_field %}
+
+<div class="auth-shell">
+  <section class="auth-brand">
+    <div class="auth-brand-top">
+      <span class="brand-mark brand-mark-light">{{ icon('graduation', 30) }}</span>
+      <div class="brand-text brand-text-light">
+        <strong>CUNY <em>ClubHub</em></strong>
+        <span>Your Campus, Connected.</span>
+      </div>
+    </div>
+    <div class="auth-brand-hero">
+      <p class="eyebrow light">CUNY AI Innovation Challenge</p>
+      <h1>Find your people.<br>Build your campus.</h1>
+      <p>Discover clubs, events, and opportunities that match your interests, schedule, and goals.</p>
+      <div class="auth-feature-list">
+        <span>{{ icon('sparkles', 18) }} Personalized club matches</span>
+        <span>{{ icon('wand', 18) }} AI flyer-to-event extraction</span>
+        <span>{{ icon('calendar', 18) }} Calendar-ready event details</span>
+        <span>{{ icon('phone', 18) }} SMS-first notifications</span>
+      </div>
+    </div>
+    <div class="auth-campus-card">
+      <img src="{{ url_for('static', filename='images/campus-hero.svg') }}" alt="Illustrated CUNY campus">
+      <span>BMCC · Borough of Manhattan Community College</span>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      {% block content %}{% endblock %}
+    </div>
+    <p class="auth-footer">Built for CUNY students, club members, and club officers.</p>
+  </section>
+</div>
+
+<div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="toast toast-{{ category }}" role="status">
+    <span class="toast-icon">{{ icon('check-circle' if category == 'success' else ('alert' if category == 'error' else 'info'), 18) }}</span>
+    <span>{{ message }}</span>
+    <button type="button" class="toast-close" aria-label="Dismiss">{{ icon('x', 15) }}</button>
+  </div>
+  {% endfor %}
+</div>
+</body>
+</html>
