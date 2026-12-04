@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — CUNY ClubHub{% endblock %}
+{% block content %}
+
+<div class="detail-header">
+  <a href="{{ url_for('events.index') }}" class="back-link">← Events</a>
+  <div class="detail-hero">
+    <img src="{{ event.image }}" alt="{{ event.title }}" class="detail-img"/>
+    <div class="detail-info">
+      <div class="tag-row">
+        <span class="tag tag-blue-sm">{{ event.category }}</span>
+        {% if event.fits_schedule %}<span class="fits-badge">✓ Fits your schedule</span>{% endif %}
+        {% if event.overlap %}<span class="overlap-badge">⚠ Time overlap</span>{% endif %}
+      </div>
+      <h2>{{ event.title }}</h2>
+      <p>{{ event.description }}</p>
+      <div class="event-meta">📅 {{ event.date }} · {{ event.time }}</div>
+      <div class="event-meta">📍 {{ event.location }}</div>
+      <div class="event-meta">🏛 Hosted by {{ event.club }}</div>
+      <div class="detail-actions">
+        <form method="POST" action="{{ url_for('events.rsvp', event_id=event.id) }}">
+          {% if event.id in user.rsvped_events %}
+            <button class="btn btn-joined" disabled>RSVP'd ✓ (Going)</button>
+          {% else %}
+            <button class="btn btn-primary" type="submit">RSVP</button>
+          {% endif %}
+        </form>
+        <button class="btn btn-outline">📅 Add to Calendar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

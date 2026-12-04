@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Notifications — CUNY ClubHub{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>Notifications</h2>
+</div>
+
+<div class="filter-tabs">
+  <a href="#" class="filter-tab active">All</a>
+  <a href="#" class="filter-tab">Events</a>
+  <a href="#" class="filter-tab">Announcements</a>
+</div>
+
+<div class="card-list" style="margin-top:1rem">
+  {% for n in notifications %}
+  <div class="notif-card {% if not n.read %}notif-unread{% endif %}">
+    <div class="notif-icon">
+      {% if n.type == 'reminder' %}🔔
+      {% elif n.type == 'announcement' %}📢
+      {% elif n.type == 'club' %}👥
+      {% elif n.type == 'rsvp' %}✅
+      {% endif %}
+    </div>
+    <div class="notif-body">
+      <div class="notif-title">{{ n.title }}</div>
+      <div class="notif-text">{{ n.body }}</div>
+    </div>
+    <div class="notif-time">{{ n.time }}</div>
+    {% if not n.read %}<div class="notif-dot"></div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Officer Tools — CUNY ClubHub{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>Officer Tools</h2>
+</div>
+
+<div class="officer-grid">
+  <!-- FLYER UPLOAD -->
+  <div class="widget officer-widget">
+    <div class="widget-title">📤 Upload a Flyer</div>
+    <p class="widget-desc">Image or PDF (JPG, PNG, PDF)</p>
+
+    <form method="POST" action="{{ url_for('events.flyer') }}" enctype="multipart/form-data">
+      <div class="drop-zone" id="dropZone">
+        <svg class="icon-xl" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        <p>Drag & drop or click to upload</p>
+        <input type="file" name="file" id="flyerFile" accept="image/*,.pdf" style="display:none"/>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" style="margin-top:1rem">
+        ✦ Extract Event Details (AI)
+      </button>
+    </form>
+  </div>
+
+  <!-- REVIEW EVENT DETAILS -->
+  <div class="widget officer-widget">
+    <div class="widget-title">📋 Review Event Details</div>
+    <div class="extraction-status success">✦ Event details extracted</div>
+    <p class="extraction-note">Please review and confirm before publishing.</p>
+
+    <div class="form-group">
+      <label>Event Title</label>
+      <input class="form-input" type="text" value="BMCC Hackathon" placeholder="Event Title"/>
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input class="form-input" type="text" value="Dec 12, 2026" placeholder="Date"/>
+    </div>
+    <div class="form-group">
+      <label>Time</label>
+      <input class="form-input" type="text" value="10:00 AM – 6:00 PM" placeholder="Time"/>
+    </div>
+    <div class="form-group">
+      <label>Location</label>
+      <input class="form-input" type="text" value="N-402 (Science Building)" placeholder="Location"/>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select class="form-input">
+        <option selected>Technology</option>
+        <option>Arts & Culture</option>
+        <option>Business</option>
+        <option>Academic</option>
+      </select>
+    </div>
+    <div class="form-row-btns">
+      <button class="btn btn-outline">Edit</button>
+      <button class="btn btn-primary">Publish Event</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

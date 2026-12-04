@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Events — CUNY ClubHub{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>📅 Events</h2>
+</div>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('events.index') }}" class="filter-tab {% if not selected_category %}active{% endif %}">All Events</a>
+  {% for cat in categories %}
+  <a href="{{ url_for('events.index', category=cat) }}" class="filter-tab {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<div class="card-list" style="margin-top:1rem">
+  {% for event in events %}
+  <div class="event-row-card">
+    <img src="{{ event.image }}" alt="{{ event.title }}" class="club-thumb"/>
+    <div class="club-row-info">
+      <div class="club-row-top">
+        <span class="club-name">{{ event.title }}</span>
+        {% if event.fits_schedule %}
+          <span class="fits-badge">✓ Fits your schedule</span>
+        {% elif event.overlap %}
+          <span class="overlap-badge">⚠ Time overlap</span>
+        {% endif %}
+      </div>
+      <div class="event-meta">📅 {{ event.date }} · {{ event.time }}</div>
+      <div class="event-meta">📍 {{ event.location }}</div>
+      <div class="event-meta">🏛 {{ event.club }}</div>
+      <div class="event-actions">
+        <form method="POST" action="{{ url_for('events.rsvp', event_id=event.id) }}" style="display:inline">
+          {% if event.id in user.rsvped_events %}
+            <button class="btn btn-joined" disabled>RSVP'd ✓</button>
+          {% else %}
+            <button class="btn btn-primary btn-sm" type="submit">RSVP</button>
+          {% endif %}
+        </form>
+        <a href="{{ url_for('events.detail', event_id=event.id) }}" class="btn btn-outline btn-sm">Details</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

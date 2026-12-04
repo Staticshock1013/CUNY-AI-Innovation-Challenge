@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Discover — CUNY ClubHub{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>Discover</h2>
+  <form method="GET" class="inline-search">
+    <input name="search" placeholder="Search clubs, events..." value="{{ request.args.get('search','') }}"/>
+  </form>
+</div>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('main.discover') }}" class="filter-tab {% if not request.args.get('category') %}active{% endif %}">For You</a>
+  <a href="{{ url_for('clubs.index', category='Technology') }}" class="filter-tab">CS & Tech</a>
+  <a href="{{ url_for('clubs.index', category='Business') }}" class="filter-tab">Finance</a>
+  <a href="{{ url_for('clubs.index', category='Technology') }}" class="filter-tab">AI/ML</a>
+</div>
+
+<div class="section-title" style="margin:1.5rem 0 1rem">Recommended Clubs ✦</div>
+
+<div class="card-list">
+  {% for club in clubs %}
+  <div class="club-row-card">
+    <img src="{{ club.image }}" alt="{{ club.name }}" class="club-thumb"/>
+    <div class="club-row-info">
+      <div class="club-row-top">
+        <span class="club-name">{{ club.name }}</span>
+        <span class="match-badge">★ {{ club.match }}% Match</span>
+      </div>
+      <div class="tag-row">
+        {% for tag in club.tags %}<span class="tag tag-blue-sm">{{ tag }}</span>{% endfor %}
+      </div>
+      <p class="club-desc">{{ club.description }}</p>
+    </div>
+    <div class="card-actions">
+      <form method="POST" action="{{ url_for('clubs.join', club_id=club.id) }}">
+        {% if club.id in user.joined_clubs %}
+          <button class="btn btn-joined" disabled>Member</button>
+        {% else %}
+          <button class="btn btn-primary" type="submit">Join</button>
+        {% endif %}
+      </form>
+      <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="chevron-link">›</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
