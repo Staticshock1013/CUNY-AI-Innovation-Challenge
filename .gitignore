@@ -1,41 +1,42 @@
-# Java
-target/
-*.class
-*.jar
-*.war
-*.ear
-*.iml
-.idea/
-*.iws
-
-# Maven
-.mvn/wrapper/maven-wrapper.jar
-
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*.egg-info/
 .venv/
 venv/
 env/
-*.egg-info/
-dist/
-build/
 .pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
 
-# Environment
+# Flask / app runtime
+instance/
+uploads/
+*.sqlite3
+*.db
+.flaskenv
+
+# Environment and secrets
 .env
+.env.*
+!.env.example
 
-# OS
+# OS / editor
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
 
 # Logs
 *.log
 logs/
 
-# Data (large files)
-data/*.csv
-data/*.json
-data/*.parquet
+# Node / Playwright
+node_modules/
+playwright-report/
+test-results/
+
+# Local OCR tools
+tools/tesseract/

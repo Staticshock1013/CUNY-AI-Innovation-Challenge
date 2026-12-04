@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, empty_state %}
+{% block title %}Officer tools · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">{{ icon('shield', 14) }} Officer tools</p>
+  <h1>Run your clubs</h1>
+  <p>Create events, post announcements, extract details from flyers, and watch engagement.</p>
+</div>
+
+<div class="officer-stat-strip">
+  <div class="stat-card static"><span class="stat-icon blue">{{ icon('users', 21) }}</span><span><strong>{{ clubs|length }}</strong><small>Clubs you lead</small></span></div>
+  <div class="stat-card static"><span class="stat-icon violet">{{ icon('calendar', 21) }}</span><span><strong>{{ upcoming_count }}</strong><small>Upcoming events</small></span></div>
+  <div class="stat-card static"><span class="stat-icon amber">{{ icon('mail', 21) }}</span><span><strong>{{ outbox_count }}</strong><small>Simulated deliveries</small></span></div>
+</div>
+
+<div class="officer-tools-grid">
+  <a class="tool-tile featured" href="{{ url_for('officer.flyers') }}">
+    <span class="tool-icon">{{ icon('wand', 28) }}</span>
+    <span class="tool-copy"><strong>Upload Flyer (AI)</strong><p>Extract event title, date, time, location, and category from a flyer.</p></span>
+    <span class="tool-arrow">{{ icon('arrow-right', 18) }}</span>
+  </a>
+  <a class="tool-tile" href="{{ url_for('clubs.detail', club_id=clubs[0].id) }}">
+    <span class="tool-icon">{{ icon('plus', 26) }}</span>
+    <span class="tool-copy"><strong>Create event</strong><p>Open your first club to publish an event and notify members.</p></span>
+  </a>
+  <a class="tool-tile" href="{{ url_for('clubs.detail', club_id=clubs[0].id) }}">
+    <span class="tool-icon">{{ icon('bell', 26) }}</span>
+    <span class="tool-copy"><strong>Post announcement</strong><p>Share news with SMS-enabled members and your club page.</p></span>
+  </a>
+  <a class="tool-tile" href="{{ url_for('officer.outbox') }}">
+    <span class="tool-icon">{{ icon('mail', 26) }}</span>
+    <span class="tool-copy"><strong>Notification outbox</strong><p>Review simulated SMS and calendar-email delivery records.</p></span>
+  </a>
+  <a class="tool-tile" href="{{ url_for('main.analytics') }}">
+    <span class="tool-icon">{{ icon('chart', 26) }}</span>
+    <span class="tool-copy"><strong>Club analytics</strong><p>See engagement health, upcoming activity, and category coverage.</p></span>
+  </a>
+</div>
+
+<section class="panel">
+  <div class="section-head">
+    <div><p class="eyebrow">{{ icon('shield', 14) }} Your responsibilities</p><h2>Clubs you officiate</h2></div>
+  </div>
+  <div class="officer-club-list">
+    {% for club in clubs %}
+    <div class="officer-club-row">
+      <span class="officer-club-emoji">{{ club.emoji }}</span>
+      <div class="officer-club-copy"><strong>{{ club.name }}</strong><small>{{ club.category }} · {{ club.member_count }} members · {{ club.meeting_label }}</small></div>
+      <a class="button button-soft button-sm" href="{{ url_for('clubs.detail', club_id=club.id) }}">Manage {{ icon('chevron-right', 14) }}</a>
+    </div>
+    {% else %}
+      {{ empty_state('No officer clubs', 'You are a member, not an officer, of your clubs.', 'shield') }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

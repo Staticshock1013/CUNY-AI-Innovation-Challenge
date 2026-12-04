@@ -1,298 +1,152 @@
 # API Contracts
 
-All API contracts are versioned. Current version: **v1**.
+CUNY ClubHub is server-rendered. “API contracts” cover browser pages, HTMX fragment endpoints, form validation, internal AI functions, notification senders, and calendar formats. There is no separate AI microservice HTTP API.
 
-Base URLs:
-- Backend (public): `http://localhost:8080`
-- AI Service (internal): `http://localhost:8000`
+Base URL: `http://localhost:5000`
+Authentication: Flask session cookie. All pages except `/auth/login` and `/auth/register` require login.
+CSRF: Flask-WTF. HTML forms include `csrf_token`; HTMX sends `X-CSRFToken`.
 
-Authentication: session cookie (`JSESSIONID`) set at login. All endpoints except `/auth/**` require an active session.
+## Browser pages
 
----
+| Method | Path | Purpose | Access |
+|---|---|---|---|
+| GET | `/` | Dashboard with stats, recommendations, events | Authenticated |
+| GET | `/discover` | Club search/filter page; returns grid partial for HTMX | Authenticated |
+| GET | `/recommendations` | Personalized recommendation explanations | Authenticated |
+| GET/POST | `/profile/preferences` | Interests, commitment, meeting style | Authenticated |
+| POST | `/profile/availability` | Add availability window | Authenticated |
+| POST | `/profile/availability/{id}/delete` | Remove availability window | Owner |
+| GET | `/analytics` | Officer club health and category coverage | Officer |
+| GET/POST | `/auth/login` | Username/password login | Public |
+| GET/POST | `/auth/register` | Username/password registration | Public |
+| POST | `/auth/logout` | End session | Authenticated |
+| GET | `/clubs/{id}` | Club detail | Authenticated |
+| GET/POST | `/clubs/create` | Create club; creator becomes officer | Authenticated |
+| GET/POST | `/clubs/{id}/edit` | Edit club | Officer of club |
+| POST | `/clubs/{id}/delete` | Delete club | Officer of club |
+| POST | `/clubs/{id}/join` | Join club | Authenticated |
+| POST | `/clubs/{id}/leave` | Leave club (officers cannot leave) | Member |
+| POST | `/clubs/{id}/members` | Add member by username | Officer |
+| POST | `/clubs/{id}/members/{membershipId}/remove` | Remove member | Officer |
+| POST | `/clubs/{id}/members/{membershipId}/role` | Toggle member/officer | Officer |
+| POST | `/clubs/{id}/events` | Create event + notifications | Officer |
+| POST | `/clubs/{id}/announcements` | Post announcement + SMS | Officer |
+| GET | `/events/` | Upcoming/my/past events | Authenticated |
+| GET | `/events/{id}` | Event detail | Authenticated |
+| POST | `/events/{id}/rsvp` | Toggle RSVP | Authenticated |
+| GET | `/events/{id}/calendar.ics` | Download ICS | Authenticated |
+| GET | `/events/{id}/google-calendar` | Redirect to Google Calendar template | Authenticated |
+| GET | `/notifications/` | Notification history, optional `?kind=event|announcement` | Owner |
+| GET | `/notifications/panel` | Bell dropdown fragment | Owner |
+| POST | `/notifications/{id}/read` | Mark one read | Owner |
+| POST | `/notifications/read-all` | Mark all read | Owner |
+| GET/POST | `/notifications/settings` | SMS/calendar-email preferences | Owner |
+| GET | `/officer/tools` | Officer dashboard | Officer |
+| GET/POST | `/officer/flyers` | Upload flyer for OCR | Officer |
+| GET/POST | `/officer/flyers/{id}` | Review extraction and publish | Owning officer |
+| GET | `/officer/flyers/{id}/preview` | Preview uploaded source file | Owning officer |
+| POST | `/officer/flyers/{id}/discard` | Discard extraction | Owning officer |
+| GET | `/officer/outbox` | Simulated SMS/calendar delivery records | Officer |
 
-## Backend REST API
+## HTMX contracts
 
-### Auth
+HTMX endpoints accept the normal request and return a fragment; full-page GETs remain available.
 
-#### `POST /auth/register`
-Register a new student account.
+| Interaction | Trigger | Target | Response root |
+|---|---|---|---|
+| Discover search/filter | `GET /discover` | `#clubResults` | `clubs/_grid.html` |
+| Join/leave | `POST /clubs/{id}/join|leave` | `#membership-{id}` | `clubs/_membership.html` |
+| RSVP | `POST /events/{id}/rsvp` | `#rsvp-{id}` | `events/_rsvp.html` |
+| Notification bell | `GET /notifications/panel` | `#notificationPanel` | `notifications/_panel.html` |
+| Mark read | `POST /notifications/{id}/read` | `#notificationPanel` | `notifications/_panel.html` |
+| Save settings | `POST /notifications/settings` | `#settingsCard` | `notifications/_settings_form.html` |
 
-**Request**
+Response conventions:
+- Success HTML with `200`.
+- Validation errors re-render the form fragment with `422` where applicable.
+- Auth expiry: `401` + `HX-Redirect: /auth/login`.
+- Forbidden: `403`; HTMX response includes an error toast via `HX-Trigger`.
+- Toast event shape: `{"toast": {"type": "success|info|error", "message": "..."}}`.
+- Out-of-band updates refresh `#navMyClubsCount` and notification badges after mutations.
+
+## Form contracts
+
+### Register
+Fields: `username` (3–20 chars, letters/numbers/_/-), `password` (min 8), `confirm_password`, optional `display_name`.
+- Username is unique case-insensitively and is the login identifier.
+- No email field is required.
+
+### Login
+Fields: `username`, `password`, optional `remember`.
+
+### Notification settings
+Fields: `sms_opt_in`, `phone`, `calendar_email_opt_in`, `email`, `event_alerts`, `announcement_alerts`.
+- Phone required and validated when SMS opt-in is enabled.
+- Email required and validated when calendar email opt-in is enabled.
+- Phone stored in E.164 format.
+- Calendar email is event-only.
+
+### Flyer upload
+`multipart/form-data`: `club_id`, `file` (PNG/JPEG/WEBP/PDF, max 10 MB).
+
+### Event
+`title`, `description`, `start_at`, `end_at`, `location`, `category`. End must be after start.
+
+## Internal AI contracts
+
+### OCR: `app.ai.ocr.extract_flyer(data, filename, tesseract_cmd=None)`
+
 ```json
 {
-  "name": "string",
-  "email": "string (CUNY email)",
-  "password": "string (min 8 chars)",
-  "campus": "string",
-  "interests": ["string"]
-}
-```
-
-**Response `201 Created`**
-```json
-{ "studentId": "uuid", "name": "string", "email": "string" }
-```
-
-**Errors**: `400` invalid fields, `409` email already registered
-
----
-
-#### `POST /auth/login`
-Authenticate and set session cookie.
-
-**Request**
-```json
-{ "email": "string", "password": "string" }
-```
-
-**Response `200 OK`** — sets `JSESSIONID` cookie
-
-**Errors**: `401` invalid credentials
-
----
-
-#### `POST /auth/logout`
-Invalidate the current session.
-
-**Response `204 No Content`**
-
----
-
-### Students
-
-#### `GET /api/v1/students/me`
-Get the authenticated student's profile.
-
-**Response `200 OK`**
-```json
-{
-  "studentId": "uuid",
-  "name": "string",
-  "email": "string",
-  "campus": "string",
-  "interests": ["string"],
-  "joinedClubs": ["uuid"]
-}
-```
-
----
-
-#### `PATCH /api/v1/students/me`
-Update profile interests or campus.
-
-**Request** (partial update)
-```json
-{ "interests": ["string"], "campus": "string" }
-```
-
-**Response `200 OK`** — returns updated profile
-
----
-
-### Clubs
-
-#### `GET /api/v1/clubs`
-List all clubs. Supports query params: `?search=string`, `?category=string`, `?campus=string`.
-
-**Response `200 OK`**
-```json
-[
-  {
-    "clubId": "uuid",
-    "name": "string",
-    "description": "string",
+  "fields": {
+    "title": "string",
+    "event_date": "YYYY-MM-DD",
+    "start_time": "HH:MM",
+    "end_time": "HH:MM",
+    "location": "string",
     "category": "string",
     "campus": "string",
-    "memberCount": 0
-  }
-]
-```
-
----
-
-#### `GET /api/v1/clubs/{clubId}`
-Get a single club's full details.
-
-**Response `200 OK`** — club object + upcoming events
-
-**Errors**: `404` club not found
-
----
-
-#### `POST /api/v1/clubs/{clubId}/join`
-Join a club.
-
-**Response `200 OK`**
-
-**Errors**: `409` already a member
-
----
-
-### Events
-
-#### `GET /api/v1/events`
-List upcoming events. Supports `?clubId=uuid`, `?campus=string`.
-
-**Response `200 OK`**
-```json
-[
-  {
-    "eventId": "uuid",
-    "title": "string",
-    "date": "ISO 8601",
-    "location": "string",
-    "description": "string",
-    "clubId": "uuid",
-    "rsvpCount": 0
-  }
-]
-```
-
----
-
-#### `POST /api/v1/events/{eventId}/rsvp`
-RSVP to an event.
-
-**Response `200 OK`**
-
-**Errors**: `409` already RSVPed
-
----
-
-#### `POST /api/v1/events/flyer`
-Upload an event flyer for AI extraction. Returns pre-filled event fields.
-
-**Request**: `multipart/form-data` with field `file` (image/jpeg or image/png, max 5MB)
-
-**Response `200 OK`**
-```json
-{
-  "title": "string",
-  "date": "ISO 8601 or null",
-  "location": "string",
-  "description": "string",
-  "confidence": 0.0
-}
-```
-
-**Errors**: `400` unsupported file type, `422` extraction failed
-
----
-
-### Analytics (Organizer only)
-
-#### `GET /api/v1/clubs/{clubId}/analytics`
-Get engagement analytics for a club.
-
-**Response `200 OK`**
-```json
-{
-  "clubId": "uuid",
-  "views": 0,
-  "rsvps": 0,
-  "memberCount": 0,
-  "engagementRate": 0.0,
-  "topEvents": [{ "eventId": "uuid", "title": "string", "rsvps": 0 }]
-}
-```
-
-**Errors**: `403` not an organizer of this club
-
----
-
-## AI Service Internal API
-
-Base: `http://localhost:8000/api/v1/ai`
-
-### `POST /recommendations`
-Return personalized club recommendations.
-
-**Request**
-```json
-{ "studentId": "uuid", "interests": ["string"], "topN": 10 }
-```
-
-**Response `200 OK`**
-```json
-{
-  "recommendations": [
-    { "clubId": "uuid", "score": 0.0, "reason": "string" }
-  ]
-}
-```
-
----
-
-### `POST /flyer`
-Extract event details from an uploaded flyer image.
-
-**Request**: `multipart/form-data` with field `file`
-
-**Response `200 OK`**
-```json
-{
-  "title": "string",
-  "date": "ISO 8601 or null",
-  "location": "string",
-  "description": "string",
-  "confidence": 0.0,
+    "description": "string"
+  },
+  "confidence": {
+    "title": 0.9, "date": 0.9, "start_time": 0.9, "end_time": 0.9,
+    "location": 0.9, "category": 0.9, "description": 0.6, "ocr": 0.8
+  },
+  "warnings": ["low-confidence-field"],
   "raw_text": "string"
 }
 ```
 
----
+Raises `ExtractionError` for invalid files, unavailable OCR, or unreadable content.
 
-### `POST /schedule`
-Detect conflicts and suggest available times.
+### Recommendations: `app.ai.recommend.recommend_for_user(user, clubs, top_n)`
 
-**Request**
-```json
-{
-  "studentId": "uuid",
-  "existingEvents": [
-    { "start": "ISO 8601", "end": "ISO 8601", "title": "string" }
-  ],
-  "targetEvent": { "start": "ISO 8601", "end": "ISO 8601" }
-}
+Returns `Recommendation` objects:
+- `club`
+- `score` (0–1)
+- `percent` (5–99)
+- `reasons`: list of human-readable explanations
+- `factors`: `{Semantic match, Interest overlap, Schedule fit, Commitment fit, Club activity}`
+- `schedule_label`, `schedule_reason`
+
+### Schedule: `app.ai.schedule.evaluate_interval(start, end, windows)`
+
+Returns status `FIT`, `PARTIAL`, `CONFLICT`, or `NOT_SET`, plus overlap/conflict minutes, score, and reason.
+
+## Notification sender contract
+
+```python
+class SmsSender(Protocol):
+    def send(self, notification) -> tuple[str, str]:
+        """Return (status, provider_message_id)."""
 ```
 
-**Response `200 OK`**
-```json
-{
-  "hasConflict": false,
-  "conflictingEvent": null,
-  "suggestedSlots": [
-    { "start": "ISO 8601", "end": "ISO 8601" }
-  ]
-}
-```
+- `SimulatedSmsSender`: returns `SIMULATED`, `sim-{id}`.
+- `TwilioSmsSender`: enabled when `SMS_PROVIDER=twilio` and Twilio env vars are configured.
 
----
+## Calendar formats
 
-### `GET /analytics/{clubId}`
-Return computed engagement metrics.
-
-**Response `200 OK`**
-```json
-{
-  "clubId": "uuid",
-  "views": 0,
-  "rsvps": 0,
-  "engagementRate": 0.0
-}
-```
-
----
-
-## Error Response Shape
-
-All errors follow this format:
-
-```json
-{
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Human-readable description",
-  "path": "/api/v1/..."
-}
-```
+- JSON not used; Google Calendar is a URL redirect.
+- ICS content type: `text/calendar; charset=utf-8`.
+- ICS includes `VCALENDAR`, `VEVENT`, `UID`, `DTSTAMP`, `DTSTART`, `DTEND`, `SUMMARY`, `DESCRIPTION`, `LOCATION`, `URL`.
+- Timezone: `America/New_York`.

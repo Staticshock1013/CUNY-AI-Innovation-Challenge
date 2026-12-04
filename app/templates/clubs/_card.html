@@ -1,0 +1,26 @@
+{% from "components/_ui.html" import icon, match_badge, club_thumb %}
+{% set rec = recommendation_map.get(club.id) %}
+<article class="club-card">
+  <a class="club-card-image" href="{{ url_for('clubs.detail', club_id=club.id) }}">
+    {{ club_thumb(club) }}
+    <span class="category-chip">{{ club.category }}</span>
+    {% if rec %}{{ match_badge(rec.percent) }}{% endif %}
+  </a>
+  <div class="club-card-body">
+    <div class="club-card-heading">
+      <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="club-name">{{ club.name }}</a>
+      <span class="campus-label">{{ club.campus }}</span>
+    </div>
+    <p class="club-description">{{ club.description|truncate(125, true) }}</p>
+    <div class="club-meta-row">
+      <span>{{ icon('clock', 14) }} {{ club.meeting_label }}</span>
+      <span>{{ icon('pin', 14) }} {{ club.location or club.campus }}</span>
+    </div>
+    {% if rec %}
+    <p class="match-reason">{{ icon('sparkles', 14) }} {{ rec.reasons[0] }}</p>
+    {% endif %}
+    <div class="club-card-footer">
+      {% include "clubs/_membership.html" %}
+    </div>
+  </div>
+</article>

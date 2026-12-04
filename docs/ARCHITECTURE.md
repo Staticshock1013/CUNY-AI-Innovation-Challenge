@@ -1,115 +1,110 @@
 # Architecture
 
-## System Overview
+## System overview
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   Browser / Client                       │
-│            (Carbon Design System UI)                     │
-└─────────────────────┬───────────────────────────────────┘
-                      │ HTTPS
-┌─────────────────────▼───────────────────────────────────┐
-│          Spring Boot Backend  :8080                      │
-│  ┌────────────────┐  ┌────────────────┐                 │
-│  │  REST API      │  │  Thymeleaf     │                 │
-│  │  Controllers   │  │  Templates     │                 │
-│  └────────┬───────┘  └───────-────────┘                 │
-│           │ Service Layer                                │
-│  ┌────────▼───────────────────────────┐                 │
-│  │  Business Logic / JPA Repositories │                 │
-│  └────────┬───────────────────────────┘                 │
-└───────────┼─────────────────────────────────────────────┘
-            │ Internal HTTP
-┌───────────▼─────────────────────────────────────────────┐
-│          Python AI Service  :8000  (FastAPI)             │
-│  ┌────────────────┐  ┌───────────────────────┐          │
-│  │ Recommendations│  │  Flyer Extraction     │          │
-│  │ (collab filter)│  │  (OCR + NLP)          │          │
-│  └────────────────┘  └───────────────────────┘          │
-│  ┌────────────────┐  ┌───────────────────────┐          │
-│  │  Scheduling    │  │  Analytics            │          │
-│  │  Assistant     │  │  Engine               │          │
-│  └────────────────┘  └───────────────────────┘          │
-└───────────┬─────────────────────────────────────────────┘
-            │ JDBC / JPA
-┌───────────▼─────────────────────────────────────────────┐
-│                    PostgreSQL  :5432                      │
-└─────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ Browser                                                      │
+│ Jinja2 HTML + custom CSS + HTMX + small vanilla JS           │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ HTTP :5000
+┌──────────────────────────────▼───────────────────────────────┐
+│ Single Flask application                                     │
+│                                                              │
+│  Auth / Clubs / Events / Notifications / Officer blueprints  │
+│                                                              │
+│  ┌────────────────────┐  ┌────────────────────────────────┐  │
+│  │ Business services  │  │ Integrated AI modules          │  │
+│  │ SQLAlchemy models  │  │ OCR, recommendations, schedule │  │
+│  │ Notification outbox│  │ analytics                      │  │
+│  └─────────┬──────────┘  └────────────────────────────────┘  │
+│            │                                                 │
+│  ┌─────────▼──────────┐   ┌──────────────────────────────┐  │
+│  │ SMS sender adapter │   │ Google Calendar / ICS        │  │
+│  │ simulated | Twilio │   │ URL + file generation        │  │
+│  └────────────────────┘   └──────────────────────────────┘  │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ SQLAlchemy
+┌──────────────────────────────▼───────────────────────────────┐
+│ SQLite file: instance/clubhub.sqlite3                        │
+│ Uploads: instance/uploads/                                   │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-## Component Responsibilities
+## Design decisions
 
-### Spring Boot Backend (Java 17)
-- Handles all user-facing HTTP requests and session management
-- Manages authentication (Spring Security)
-- Delegates AI tasks to the Python service via synchronous REST calls
-- Owns all database schema and migrations (Flyway)
-- Renders Thymeleaf templates with Carbon component markup
+- **One Python application.** The web backend, AI processing, notifications, and database access live in the same Flask app. This keeps deployment simple and guarantees consistent data access.
+- **Server-rendered UI.** Jinja2 renders live database data. HTMX handles incremental updates; there is no separate frontend framework or SPA build.
+- **SQLite.** Zero-setup file persistence is sufficient for the challenge demo and test suite.
+- **Local AI.** OCR and semantic matching run locally. No AI API key is required.
+- **Simulated notifications by default.** The outbox records deliveries, while the sender interface allows Twilio to be enabled later.
+- **Calendar without credentials.** Google Calendar template links and ICS downloads are generated locally.
 
-### Python AI Service (FastAPI)
-- Stateless microservice — no DB ownership
-- Runs ML models and NLP pipelines
-- Exposes a versioned REST API (`/api/v1/ai/`)
-- Returns structured JSON responses to the backend
+## Application modules
 
-### Database (PostgreSQL)
-- Single source of truth for all application data
-- Tables: `students`, `clubs`, `events`, `memberships`, `rsvps`, `flyer_extractions`
+| Module | Responsibility |
+|---|---|
+| `app/auth` | Registration, login, logout, RBAC decorators |
+| `app/clubs` | Discover, club CRUD, memberships, rosters, events, announcements |
+| `app/events` | Event listing/detail, RSVP, Google Calendar, ICS |
+| `app/notifications` | Preferences, notification generation, outbox, sender adapters |
+| `app/ai/ocr.py` | Tesseract OCR + field parsing + confidence |
+| `app/ai/recommend.py` | Synonym-expanded TF-IDF, interest overlap, explanations |
+| `app/ai/schedule.py` | Time-range availability compatibility |
+| `app/ai/analytics.py` | Club health and category coverage |
+| `app/main_routes.py` | Dashboard, recommendations, preferences, analytics |
+| `app/officer_routes.py` | Officer tools, flyer upload/review, outbox |
 
-## Data Flows
+## Data model
 
-### Club Recommendation Flow
-```
-Student login
-  → Backend loads student profile + interests
-  → POST /api/v1/ai/recommendations {studentId, interests}
-  → Python collab-filter model scores clubs
-  → Ranked club list returned to backend
-  → Rendered on Dashboard via Thymeleaf
-```
+- `User`: unique normalized username, display name, password hash.
+- `UserPreference`: interests, free text, commitment, meeting style.
+- `AvailabilityWindow`: weekday + start/end time.
+- `Club`: profile, campus, meeting schedule, category, imagery.
+- `Membership`: user ↔ club, role `MEMBER`/`OFFICER`.
+- `Event`: club, title, description, start/end, location, category.
+- `EventRsvp`: user ↔ event.
+- `Announcement`: club update with author.
+- `NotificationPreference`: SMS opt-in/phone, calendar email opt-in/email, alert toggles.
+- `Notification`: in-app/SMS/calendar-email delivery record with status and links.
+- `FlyerExtraction`: uploaded file, OCR text, parsed fields, confidence.
 
-### Flyer Extraction Flow
-```
-Organizer uploads image
-  → Backend saves file to /tmp, calls POST /api/v1/ai/flyer
-  → Python: pytesseract OCR → raw text
-  → NLP pipeline extracts title, date, location, description
-  → Structured JSON returned
-  → Backend saves event record to DB
-  → Organizer sees pre-filled event form
-```
+## Key flows
 
-### Scheduling Flow
-```
-Student clicks "Add to Calendar"
-  → Backend fetches student's existing events from DB
-  → POST /api/v1/ai/schedule {existingEvents}
-  → Python detects conflicts, suggests alternatives
-  → Response rendered as calendar suggestion UI
-```
+### Recommendation flow
+1. User saves interests and availability windows.
+2. `recommend_for_user` builds a document per club from its profile, announcements, and events.
+3. Synonym-expanded TF-IDF cosine similarity is combined with interest overlap, schedule fit, commitment, and activity.
+4. Results include a percentage, structured reasons, and factor scores.
+5. Dashboard shows top 3; recommendations page shows full explanations.
 
-## Technology Choices
+### Flyer extraction flow
+1. Officer uploads an image/PDF.
+2. File signature and size are validated.
+3. PDFs are rendered; images are preprocessed with Pillow.
+4. Tesseract returns text + layout data.
+5. Parser extracts date, time range, location, title, category, campus.
+6. Results are stored as a draft extraction with confidence scores.
+7. Officer edits and publishes; publishing creates the event and notifications.
 
-| Layer | Technology | Reason |
-|-------|-----------|--------|
-| Backend | Spring Boot 3 (Java 17) | Strong typing, enterprise ecosystem, CUNY familiarity |
-| AI Service | FastAPI (Python 3.10) | Fast async, rich ML/NLP library ecosystem |
-| Frontend | Thymeleaf + Carbon DS | Server-side rendering, IBM Carbon accessibility compliance |
-| Database | PostgreSQL 15 | Reliable, open-source relational store |
-| ORM | Spring Data JPA / Hibernate | Standard Java persistence |
-| CI/CD | GitHub Actions | Native GitHub integration |
-| Containerization | Docker Compose (local dev) | Reproducible local environment |
+### Notification flow
+1. Officer publishes event or announcement.
+2. `notify_event` / `notify_announcement` iterate club memberships.
+3. Preferences decide SMS, calendar-email, and in-app records.
+4. The SMS sender adapter processes each SMS record. Default is simulated.
+5. Event calendar records include Google Calendar and ICS links.
+6. Officer outbox and member notification center read from the same records.
 
-## Deployment (Local Development)
+### Calendar flow
+- Google Calendar URL contains title, UTF dates, details, location, and timezone.
+- ICS is generated with `icalendar` using `America/New_York` and downloaded with `text/calendar`.
+- No OAuth, external API, or credentials are required.
 
-```
-docker-compose up      # starts Postgres
-./run.sh               # starts AI service (port 8000) + Spring Boot (port 8080)
-```
+## Security boundaries
 
-## Security Boundaries
-
-- The Python AI service is **not** exposed to the public internet — only the Spring Boot backend calls it
-- All student data access requires an authenticated session
-- Secrets are injected via environment variables (see `.env.example`)
-- See [SECURITY.md](SECURITY.md) for full threat model
+- All application routes except login/registration require an authenticated session.
+- Officer actions check club-level membership role server-side.
+- CSRF is enforced by Flask-WTF; HTMX requests include the token in a header.
+- SQLAlchemy parameterizes database access.
+- Uploads are size-limited and content-validated; filenames are randomized.
+- Secrets are environment variables and excluded from version control.

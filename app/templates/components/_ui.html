@@ -1,0 +1,36 @@
+{% macro icon(name, size=20, class_name='') -%}
+<svg class="icon {{ class_name }}" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro avatar(user, size='md') -%}
+<span class="avatar avatar-{{ size }}" title="{{ user.display_name }}">{{ user.initials }}</span>
+{%- endmacro %}
+
+{% macro match_badge(percent) -%}
+<span class="match-badge"><span class="match-dot"></span>{{ percent }}% Match</span>
+{%- endmacro %}
+
+{% macro fit_badge(fit) -%}
+<span class="fit-badge fit-{{ fit.status|lower }}">
+  {% if fit.status == 'FIT' %}{{ icon('check', 13) }}{% elif fit.status == 'PARTIAL' %}{{ icon('alert', 13) }}{% elif fit.status == 'CONFLICT' %}{{ icon('x', 13) }}{% else %}{{ icon('clock', 13) }}{% endif %}
+  {{ fit.label }}
+</span>
+{%- endmacro %}
+
+{% macro club_thumb(club, class_name='') -%}
+<div class="club-thumb {{ class_name }}" style="--accent: {{ club.accent }}">
+  <img src="{{ url_for('static', filename=club.image) }}" alt="" loading="lazy">
+</div>
+{%- endmacro %}
+
+{% macro empty_state(title, text, icon_name='compass') -%}
+<div class="empty-state">
+  <span class="empty-icon">{{ icon(icon_name, 26) }}</span>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+</div>
+{%- endmacro %}
+
+{% macro csrf_field() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

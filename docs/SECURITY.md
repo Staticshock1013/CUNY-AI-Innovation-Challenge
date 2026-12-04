@@ -1,93 +1,77 @@
 # Security
 
-## Overview
+## Authentication
 
-This document describes the security controls applied to the CUNY AI Innovation Platform, including authentication, authorization, data protection, secrets management, and known risks.
+- Flask-Login session authentication.
+- Usernames are normalized to lowercase for uniqueness; passwords are hashed with Werkzeug’s password hashing (scrypt by default).
+- No email is required for account creation or login.
+- Login failures use a generic error message.
+- Session cookie: `HttpOnly`, `SameSite=Lax`. Set `Secure` and a production secret in deployment.
 
----
+## Authorization
 
-## Threat Model
+- Every club officer action checks the current user’s `Membership.role` for that specific club.
+- Decorators/helpers: `officer_required`, `require_officer`.
+- UI hiding is not sufficient; member requests receive `403` in tests.
+- Club creators become the first officer.
+- The last officer cannot be removed or demoted/leave the club.
 
-| Threat | Vector | Control |
-|--------|--------|---------|
-| Unauthorized data access | Unauthenticated API calls | Spring Security session auth on all `/api/**` routes |
-| Credential theft | Weak passwords | Min 8-char password enforced at registration |
-| Session hijacking | Cookie theft | `HttpOnly`, `Secure`, `SameSite=Strict` cookie flags |
-| SQL injection | Malformed query params | Spring Data JPA parameterized queries (no raw SQL) |
-| Malicious file upload | Flyer endpoint | Mime-type validation, 5MB size limit, temp file cleanup |
-| Secrets in source code | Committed `.env` | `.env` in `.gitignore`; `.env.example` with placeholders only |
-| AI service exposed publicly | Direct calls to port 8000 | AI service bound to `localhost` only; not exposed externally |
-| CSRF attacks | Form submissions | Spring Security CSRF token on all state-changing forms |
-| XSS | Rendered user content | Thymeleaf auto-escapes all output by default |
+## CSRF
 
----
+- Flask-WTF CSRF protection is enabled globally.
+- HTML forms include `csrf_token`.
+- HTMX requests add `X-CSRFToken` from the page meta tag.
+- Tests disable CSRF only in the isolated test config.
 
-## Authentication & Authorization
+## Input validation
 
-- **Authentication**: Spring Security form-based login; session stored server-side
-- **Session cookie**: `JSESSIONID` with `HttpOnly=true`, `Secure=true` (in production), `SameSite=Strict`
-- **Role-based access**:
-  - `ROLE_STUDENT` — read clubs/events, RSVP, view own profile
-  - `ROLE_ORGANIZER` — create events, upload flyers, view club analytics
-  - `ROLE_ADMIN` — manage all users and clubs
-- **Authorization**: Method-level `@PreAuthorize` annotations on service layer
+- WTForms validates usernames, passwords, email/phone when enabled, dates, times, event ranges, and club fields.
+- Phone numbers are validated and normalized with `phonenumbers`.
+- Calendar email is optional and validated only when enabled.
+- HTTP requests are size-limited to 10 MB.
 
----
+## Uploads / OCR
 
-## Data Protection
+- Officer-only upload routes.
+- Allowlist by extension and magic bytes (PNG, JPEG, WEBP, PDF).
+- Random stored filenames; stored under `instance/uploads` (gitignored).
+- OCR runs locally with a timeout-capable Tesseract invocation.
+- No uploaded files are exposed publicly; preview requires ownership.
+- Manual-entry fallback if extraction fails.
 
-| Data | At Rest | In Transit |
-|------|---------|-----------|
-| Passwords | bcrypt (cost factor 12) | HTTPS only (production) |
-| Student PII | PostgreSQL with encrypted tablespace | HTTPS |
-| Flyer images | Stored in `/tmp`, deleted after extraction | HTTPS multipart |
-| Session tokens | Server-side only; not in URL | HTTPS cookie |
+## Database
 
----
+- SQLAlchemy parameterized queries.
+- SQLite file outside version control.
+- Demo seed command can reset local data.
+- No secrets in seed data.
 
-## Secrets Management
+## Notifications
 
-- All secrets (DB credentials, API keys, `SECRET_KEY`) are injected via environment variables
-- Local development: copy `.env.example` to `.env` and fill in values
-- Production: use a secrets manager (e.g., AWS Secrets Manager, HashiCorp Vault)
-- **Never commit `.env` to version control** — it is in `.gitignore`
-- Rotate `OPENAI_API_KEY` immediately if accidentally committed
+- Simulated delivery is the default; no external network calls.
+- Twilio credentials are only read from environment variables.
+- Notification content is limited/truncated; opt-in is required for SMS.
+- Calendar links are generated locally; no OAuth tokens stored.
 
----
+## Secrets
 
-## File Upload Security
+- `.env` is gitignored; `.env.example` documents variables.
+- Do not commit API keys, Twilio credentials, or session secrets.
+- Uploaded flyers, SQLite databases, and logs are excluded.
 
-The `/api/v1/events/flyer` endpoint applies these controls:
-1. Accept only `image/jpeg` and `image/png` MIME types
-2. Reject files larger than 5MB
-3. Write to a system temp directory (not the web root)
-4. Delete temp file after AI processing completes
-5. Return only structured JSON — the raw file is never served back
+## Known limitations
 
----
+- Simulated SMS/email shows records rather than sending messages.
+- No rate limiting in the demo; add for a public deployment.
+- No admin moderation role.
+- SQLite is not intended for high-concurrency production use.
 
-## Dependency Security
+## Checklist before deployment
 
-- Java dependencies: reviewed via Maven; `spring-boot-starter-parent` manages patched versions
-- Python dependencies: pinned in `requirements.txt`; run `pip audit` before release
-- GitHub Actions: uses pinned action versions (`@v4`) to prevent supply-chain attacks
-
----
-
-## Incident Response (Hackathon Scope)
-
-For this hackathon project:
-- Rotate any leaked credentials immediately via the provider console
-- Remove any accidentally committed secrets with `git filter-repo`
-- File a GitHub issue tagged `security` for any discovered vulnerabilities
-
----
-
-## Production Readiness Checklist (Future)
-
-- [ ] Enable HTTPS (TLS certificate via Let's Encrypt or similar)
-- [ ] Move session store to Redis for horizontal scaling
-- [ ] Enable Spring Security audit logging
-- [ ] Add rate limiting on auth endpoints
-- [ ] Penetration test before launch
-- [ ] GDPR/FERPA compliance review
+- [ ] Set a strong `SECRET_KEY`
+- [ ] Set `SESSION_COOKIE_SECURE=True`
+- [ ] Run behind HTTPS
+- [ ] Configure real SMS/SMTP only with environment credentials
+- [ ] Add rate limiting and security headers
+- [ ] Move to a production database if needed
+- [ ] Review upload storage and malware scanning

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, avatar, empty_state, fit_badge, csrf_field %}
+{% block title %}{{ club.name }} · CUNY ClubHub{% endblock %}
+{% block content %}
+<section class="club-hero" style="--accent: {{ club.accent }}">
+  <div class="club-hero-copy">
+    <div class="club-hero-badges">
+      <span class="category-chip light">{{ club.category }}</span>
+      <span class="campus-label light-badge">{{ club.campus }}</span>
+    </div>
+    <h1>{{ club.name }}</h1>
+    <p>{{ club.description }}</p>
+    <div class="club-hero-meta">
+      <span>{{ icon('clock', 16) }} {{ club.meeting_label }}</span>
+      <span>{{ icon('pin', 16) }} {{ club.location or 'Location TBD' }}</span>
+      <span>{{ icon('users', 16) }} {{ club.member_count }} members</span>
+    </div>
+    <div class="club-hero-actions">
+      {% include "clubs/_membership.html" %}
+      {% if officer_view %}
+      <a class="button button-white button-sm" href="{{ url_for('clubs.edit', club_id=club.id) }}">{{ icon('edit', 15) }} Edit club</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="club-hero-art">
+    <img src="{{ url_for('static', filename=club.image) }}" alt="">
+  </div>
+</section>
+
+<div class="club-layout">
+  <div class="club-main">
+    <section class="panel">
+      <div class="section-head">
+        <div><p class="eyebrow">{{ icon('calendar', 14) }} What's next</p><h2>Upcoming events</h2></div>
+        {% if officer_view %}
+        <button class="button button-soft button-sm" type="button" data-dialog-open="createEventDialog">{{ icon('plus', 15) }} Create event</button>
+        {% endif %}
+      </div>
+      <div class="event-list">
+        {% for event in events[:4] %}
+          {% with fit = event_fits[event.id] %}
+            {% include "events/_card.html" %}
+          {% endwith %}
+        {% else %}
+          {{ empty_state('No upcoming events', 'The club has not scheduled anything yet.', 'calendar') }}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div><p class="eyebrow">{{ icon('bell', 14) }} Club updates</p><h2>Announcements</h2></div>
+        {% if officer_view %}
+        <button class="button button-soft button-sm" type="button" data-dialog-open="announcementDialog">{{ icon('plus', 15) }} Post announcement</button>
+        {% endif %}
+      </div>
+      <div class="announcement-list">
+        {% for announcement in club.announcements[:6] %}
+        <article class="announcement-item">
+          <span class="announcement-icon">{{ icon('bell', 17) }}</span>
+          <div>
+            <div class="announcement-head"><strong>{{ announcement.title }}</strong><span>{{ announcement.created_at|relative }}</span></div>
+            <p>{{ announcement.body }}</p>
+            <small>From {{ announcement.author.display_name if announcement.author else club.name }}</small>
+          </div>
+        </article>
+        {% else %}
+          {{ empty_state('No announcements yet', 'Updates from officers will appear here.', 'bell') }}
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="club-rail">
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('info', 18) }} <h3>About the club</h3></div>
+      <p class="rail-copy">{{ club.description }}</p>
+      <div class="detail-list">
+        <div><span>Meets</span><strong>{{ club.meeting_label }}</strong></div>
+        <div><span>Location</span><strong>{{ club.location or 'TBD' }}</strong></div>
+        <div><span>Contact</span><strong>{{ club.contact_email or 'Not provided' }}</strong></div>
+      </div>
+    </section>
+
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('users', 18) }} <h3>Members</h3><span class="rail-count">{{ club.member_count }}</span></div>
+      <div class="member-list">
+        {% for item in club.memberships[:8] %}
+        <div class="member-row">
+          {{ avatar(item.user, 'sm') }}
+          <div class="member-copy"><strong>{{ item.user.display_name }}</strong><small>@{{ item.user.username }}</small></div>
+          {% if item.role == 'OFFICER' %}<span class="role-pill role-officer">Officer</span>{% endif %}
+          {% if officer_view and item.user_id != current_user.id %}
+          <div class="member-actions">
+            <form method="post" action="{{ url_for('clubs.change_role', club_id=club.id, membership_id=item.id) }}">
+              {{ csrf_field() }}
+              <button class="icon-button subtle" title="{{ 'Make member' if item.role == 'OFFICER' else 'Make officer' }}">{{ icon('shield', 15) }}</button>
+            </form>
+            <form method="post" action="{{ url_for('clubs.remove_member', club_id=club.id, membership_id=item.id) }}" data-confirm="Remove {{ item.user.display_name }} from this club?">
+              {{ csrf_field() }}
+              <button class="icon-button subtle danger" title="Remove member">{{ icon('trash', 15) }}</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if officer_view %}
+      <form method="post" action="{{ url_for('clubs.add_member', club_id=club.id) }}" class="inline-form">
+        {{ member_form.hidden_tag() }}
+        {{ member_form.username(class_="input input-sm", placeholder="Add by username") }}
+        <button class="button button-soft button-sm" type="submit">{{ icon('plus', 15) }} Add</button>
+      </form>
+      {% endif %}
+    </section>
+
+    {% if officer_view %}
+    <section class="rail-card officer-card">
+      <div class="rail-head">{{ icon('shield', 18) }} <h3>Officer actions</h3></div>
+      <a class="rail-action" href="{{ url_for('officer.flyers') }}">{{ icon('wand', 17) }} Extract event from flyer {{ icon('chevron-right', 15) }}</a>
+      <a class="rail-action" href="{{ url_for('officer.outbox') }}">{{ icon('mail', 17) }} Notification outbox {{ icon('chevron-right', 15) }}</a>
+      <a class="rail-action" href="{{ url_for('main.analytics') }}">{{ icon('chart', 17) }} Club analytics {{ icon('chevron-right', 15) }}</a>
+      <form method="post" action="{{ url_for('clubs.delete', club_id=club.id) }}" data-confirm="Delete {{ club.name }}? This cannot be undone.">
+        {{ csrf_field() }}
+        <button class="rail-action danger" type="submit">{{ icon('trash', 17) }} Delete club {{ icon('chevron-right', 15) }}</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+
+{% if officer_view %}
+<dialog class="modal" id="createEventDialog">
+  <div class="modal-head">
+    <div><p class="eyebrow">{{ icon('calendar', 14) }} {{ club.name }}</p><h2>Create event</h2></div>
+    <button class="icon-button" type="button" data-dialog-close aria-label="Close">{{ icon('x', 18) }}</button>
+  </div>
+  <form method="post" action="{{ url_for('clubs.create_event', club_id=club.id) }}" class="stack-form">
+    {{ event_form.hidden_tag() }}
+    <label class="field"><span class="field-label">Event title</span>{{ event_form.title(class_="input", placeholder="What is happening?") }}</label>
+    <label class="field"><span class="field-label">Description</span>{{ event_form.description(class_="input textarea", rows=3) }}</label>
+    <div class="form-grid-2">
+      <label class="field"><span class="field-label">Starts</span>{{ event_form.start_at(class_="input", type="datetime-local") }}</label>
+      <label class="field"><span class="field-label">Ends</span>{{ event_form.end_at(class_="input", type="datetime-local") }}</label>
+    </div>
+    <div class="form-grid-2">
+      <label class="field"><span class="field-label">Location</span>{{ event_form.location(class_="input") }}</label>
+      <label class="field"><span class="field-label">Category</span>{{ event_form.category(class_="input", value=club.category) }}</label>
+    </div>
+    <div class="form-actions">
+      <button class="button button-ghost" type="button" data-dialog-close>Cancel</button>
+      <button class="button button-primary" type="submit">{{ icon('check', 16) }} Publish event</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="announcementDialog">
+  <div class="modal-head">
+    <div><p class="eyebrow">{{ icon('bell', 14) }} {{ club.name }}</p><h2>Post announcement</h2></div>
+    <button class="icon-button" type="button" data-dialog-close aria-label="Close">{{ icon('x', 18) }}</button>
+  </div>
+  <form method="post" action="{{ url_for('clubs.create_announcement', club_id=club.id) }}" class="stack-form">
+    {{ announcement_form.hidden_tag() }}
+    <label class="field"><span class="field-label">Title</span>{{ announcement_form.title(class_="input", placeholder="Short update") }}</label>
+    <label class="field"><span class="field-label">Announcement</span>{{ announcement_form.body(class_="input textarea", rows=4, placeholder="Share the details with members...") }}</label>
+    <p class="form-note">{{ icon('phone', 15) }} Members opted into SMS alerts will receive a text. Calendar email is only used for events.</p>
+    <div class="form-actions">
+      <button class="button button-ghost" type="button" data-dialog-close>Cancel</button>
+      <button class="button button-primary" type="submit">{{ icon('check', 16) }} Post announcement</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

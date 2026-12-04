@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, csrf_field, empty_state %}
+{% block title %}Notifications · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">{{ icon('bell', 14) }} Updates</p>
+    <h1>Notifications</h1>
+    <p>Event reminders, club announcements, and simulated delivery records.</p>
+  </div>
+  <a class="button button-soft" href="{{ url_for('notifications.settings') }}">{{ icon('settings', 17) }} Notification settings</a>
+</div>
+
+<div class="events-toolbar">
+  <div class="view-switch">
+    <a class="view-chip {{ 'is-active' if selected_kind == 'all' }}" href="{{ url_for('notifications.index') }}">All</a>
+    <a class="view-chip {{ 'is-active' if selected_kind == 'event' }}" href="{{ url_for('notifications.index', kind='event') }}">Events</a>
+    <a class="view-chip {{ 'is-active' if selected_kind == 'announcement' }}" href="{{ url_for('notifications.index', kind='announcement') }}">Announcements</a>
+  </div>
+  <form method="post" action="{{ url_for('notifications.read_all') }}">
+    {{ csrf_field() }}
+    <button class="text-button" type="submit">{{ icon('check', 15) }} Mark all read</button>
+  </form>
+</div>
+
+<div class="panel notification-list">
+  {% for item in notifications %}
+  <article class="notification-row {{ 'is-unread' if not item.is_read }}">
+    <span class="notification-type {{ 'event' if item.kind == 'event' else 'announcement' }}">{{ icon('calendar' if item.kind == 'event' else 'bell', 18) }}</span>
+    <div class="notification-body">
+      <div class="notification-title-row">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.created_at|relative }}</span>
+      </div>
+      <p>{{ item.body }}</p>
+      <div class="notification-meta">
+        <span class="tag">{{ item.channel|replace('_', ' ')|title }}</span>
+        {% if item.club %}<span class="tag">{{ item.club.name }}</span>{% endif %}
+        <span class="status-dot {{ item.status|lower }}">{{ item.status|title }}</span>
+      </div>
+      {% if item.calendar_google_url %}
+      <div class="notification-calendar">
+        <a class="text-link small" href="{{ item.calendar_google_url }}" target="_blank" rel="noopener">{{ icon('google', 14) }} Add to Google Calendar</a>
+        {% if item.calendar_ics_url %}<a class="text-link small" href="{{ item.calendar_ics_url }}">{{ icon('download', 14) }} Download .ics</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% if not item.is_read %}
+    <form method="post" action="{{ url_for('notifications.read', notification_id=item.id) }}">
+      {{ csrf_field() }}
+      <button class="icon-button subtle" title="Mark read">{{ icon('check', 16) }}</button>
+    </form>
+    {% endif %}
+  </article>
+  {% else %}
+    {{ empty_state('No notifications', 'When you join clubs or RSVP to events, updates will appear here.', 'bell') }}
+  {% endfor %}
+</div>
+{% endblock %}

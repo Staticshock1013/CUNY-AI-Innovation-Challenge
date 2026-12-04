@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, empty_state %}
+{% block title %}Events · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">{{ icon('calendar', 14) }} Campus calendar</p>
+    <h1>Events</h1>
+    <p>RSVP, check your schedule fit, and add events to Google Calendar.</p>
+  </div>
+  {% if officer_club_count %}
+  <a class="button button-primary" href="{{ url_for('officer.flyers') }}">{{ icon('wand', 17) }} Create from flyer</a>
+  {% endif %}
+</div>
+
+<div class="events-toolbar">
+  <div class="view-switch">
+    <a class="view-chip {{ 'is-active' if scope == 'upcoming' }}" href="{{ url_for('events.index', scope='upcoming') }}">Upcoming</a>
+    <a class="view-chip {{ 'is-active' if scope == 'mine' }}" href="{{ url_for('events.index', scope='mine') }}">My events</a>
+    <a class="view-chip {{ 'is-active' if scope == 'past' }}" href="{{ url_for('events.index', scope='past') }}">Past</a>
+  </div>
+  <form class="inline-filter" method="get" action="{{ url_for('events.index') }}">
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <select name="club_id" onchange="this.form.submit()" aria-label="Filter by club">
+      <option value="">All clubs</option>
+      {% for club in clubs %}
+      <option value="{{ club.id }}" {{ 'selected' if selected_club == club.id }}>{{ club.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="event-list wide">
+  {% for event in events %}
+    {% with fit = fits[event.id] %}
+      {% include "events/_card.html" %}
+    {% endwith %}
+  {% else %}
+    {{ empty_state('No events here yet', 'Try another filter or check back soon.', 'calendar') }}
+  {% endfor %}
+</div>
+{% endblock %}

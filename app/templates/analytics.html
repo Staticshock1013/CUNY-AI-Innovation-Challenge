@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon %}
+{% block title %}Analytics · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">{{ icon('chart', 14) }} Officer insights</p>
+  <h1>Club analytics</h1>
+  <p>Engagement health across your clubs, based on membership, events, RSVPs, and announcements.</p>
+</div>
+
+<div class="analytics-grid">
+  {% for item in health %}
+  <section class="panel health-card">
+    <div class="health-head">
+      <div class="health-club">
+        <span class="health-emoji">{{ item.club.emoji }}</span>
+        <div><h2>{{ item.club.name }}</h2><span class="campus-label">{{ item.club.category }}</span></div>
+      </div>
+      <span class="health-label {{ item.tone }}">{{ item.label }}</span>
+    </div>
+    <div class="health-score-row">
+      <strong>{{ item.score }}</strong><span>/100 engagement score</span>
+    </div>
+    <div class="health-track"><span class="{{ item.tone }}" style="width: {{ item.score }}%"></span></div>
+    <div class="health-stats">
+      <div><strong>{{ item.member_count }}</strong><span>members</span></div>
+      <div><strong>{{ item.upcoming_events }}</strong><span>upcoming</span></div>
+      <div><strong>{{ item.average_rsvps }}</strong><span>avg RSVPs</span></div>
+      <div><strong>{{ item.announcements }}</strong><span>announcements</span></div>
+    </div>
+    <ul class="insight-list">
+      {% for insight in item.insights %}<li>{{ icon('info', 15) }} {{ insight }}</li>{% endfor %}
+    </ul>
+    <a class="button button-soft button-block" href="{{ url_for('clubs.detail', club_id=item.club.id) }}">Manage club {{ icon('arrow-right', 15) }}</a>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="panel coverage-panel">
+  <div class="section-head">
+    <div><p class="eyebrow">{{ icon('filter', 14) }} Portfolio</p><h2>Category coverage</h2></div>
+  </div>
+  <div class="coverage-list">
+    {% set total = coverage.values()|sum %}
+    {% for category, count in coverage.items() %}
+    <div class="coverage-row">
+      <span>{{ category }}</span>
+      <div class="coverage-track"><span style="width: {{ (count / total * 100)|round }}%"></span></div>
+      <strong>{{ count }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

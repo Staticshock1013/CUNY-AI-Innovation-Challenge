@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, csrf_field %}
+{% block title %}Review extraction · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">{{ icon('wand', 14) }} Review AI extraction</p>
+    <h1>Review event details</h1>
+    <p>Correct anything the OCR missed, then publish the event.</p>
+  </div>
+  <form method="post" action="{{ url_for('officer.discard_flyer', extraction_id=extraction.id) }}" data-confirm="Discard this extraction?">
+    {{ csrf_field() }}
+    <button class="button button-ghost" type="submit">{{ icon('trash', 16) }} Discard</button>
+  </form>
+</div>
+
+<div class="review-layout">
+  <form method="post" class="panel form-panel" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="review-confidence-strip">
+      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('ocr', 0) < 0.6 }}">{{ icon('sparkles', 14) }} OCR {{ (extraction.confidence_json.get('ocr', 0) * 100)|round|int }}%</span>
+      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('title', 0) < 0.5 }}">Title {{ (extraction.confidence_json.get('title', 0) * 100)|round|int }}%</span>
+      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('date', 0) < 0.5 }}">Date {{ (extraction.confidence_json.get('date', 0) * 100)|round|int }}%</span>
+      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('location', 0) < 0.5 }}">Location {{ (extraction.confidence_json.get('location', 0) * 100)|round|int }}%</span>
+    </div>
+    <div class="form-section">
+      <h2>Event details</h2>
+      <div class="form-grid-2">
+        <label class="field"><span class="field-label">Club</span>{{ form.club_id(class_="input") }}</label>
+        <label class="field"><span class="field-label">Category</span>{{ form.category(class_="input") }}</label>
+      </div>
+      <label class="field"><span class="field-label">Title</span>{{ form.title(class_="input") }}</label>
+      <label class="field"><span class="field-label">Description</span>{{ form.description(class_="input textarea", rows=3) }}</label>
+      <div class="form-grid-3">
+        <label class="field"><span class="field-label">Date</span>{{ form.event_date(class_="input", type="date") }}</label>
+        <label class="field"><span class="field-label">Start</span>{{ form.start_time(class_="input", type="time") }}</label>
+        <label class="field"><span class="field-label">End</span>{{ form.end_time(class_="input", type="time") }}</label>
+      </div>
+      <label class="field"><span class="field-label">Location</span>{{ form.location(class_="input") }}</label>
+    </div>
+    <div class="form-actions">
+      <a class="button button-ghost" href="{{ url_for('officer.flyers') }}">Cancel</a>
+      <button class="button button-primary" type="submit">{{ icon('check', 17) }} Publish event</button>
+    </div>
+  </form>
+
+  <aside class="review-rail">
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('info', 18) }} <h3>Source file</h3></div>
+      <a class="review-file-link" href="{{ url_for('officer.preview_flyer', extraction_id=extraction.id) }}" target="_blank" rel="noopener">
+        <span class="extraction-icon large">{{ icon('upload', 22) }}</span>
+        <span><strong>{{ extraction.filename }}</strong><small>{{ extraction.raw_text|length }} characters of OCR text</small></span>
+        {{ icon('external', 16) }}
+      </a>
+      {% if extraction.fields_json.get('campus') %}<p class="muted">Detected campus: {{ extraction.fields_json.get('campus') }}</p>{% endif %}
+      {% if extraction.confidence_json.get('ocr', 0) < 0.6 %}<p class="warning-note">{{ icon('alert', 15) }} Low OCR confidence. Check all fields carefully.</p>{% endif %}
+    </section>
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('search', 18) }} <h3>Raw OCR text</h3></div>
+      <details class="raw-text"><summary>Show extracted text</summary><pre>{{ extraction.raw_text }}</pre></details>
+    </section>
+  </aside>
+</div>
+{% endblock %}

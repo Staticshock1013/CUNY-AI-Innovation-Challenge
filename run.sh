@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
+cd "$(dirname "$0")"
 
-echo "Starting CUNY AI Innovation Platform..."
+if [ ! -x ".venv/bin/python" ]; then
+  python3 -m venv .venv
+  .venv/bin/python -m pip install --upgrade pip
+  .venv/bin/python -m pip install -r requirements.txt
+fi
 
-# Start Python AI service in background
-echo "Starting AI service..."
-cd ai-service
-python -m uvicorn app:app --host 0.0.0.0 --port 8000 &
-AI_PID=$!
-cd ..
+if [ -z "${TESSERACT_CMD:-}" ] && command -v tesseract >/dev/null 2>&1; then
+  export TESSERACT_CMD="$(command -v tesseract)"
+fi
 
-# Start Spring Boot
-echo "Starting Spring Boot backend..."
-./mvnw spring-boot:run &
-SPRING_PID=$!
-
-echo "AI Service PID: $AI_PID"
-echo "Spring Boot PID: $SPRING_PID"
-echo ""
-echo "AI Service: http://localhost:8000"
-echo "Backend:    http://localhost:8080"
-echo ""
-echo "Press Ctrl+C to stop both services."
-
-wait
+echo "Starting CUNY ClubHub at http://localhost:5000"
+exec .venv/bin/waitress-serve --listen=127.0.0.1:5000 wsgi:app

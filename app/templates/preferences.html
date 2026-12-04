@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, csrf_field %}
+{% block title %}Preferences · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">{{ icon('sparkles', 14) }} Personalization</p>
+    <h1>Your interests & schedule</h1>
+    <p>These details power recommendations, match percentages, and schedule-fit badges.</p>
+  </div>
+  <a class="button button-soft" href="{{ url_for('main.recommendations') }}">{{ icon('sparkles', 17) }} View recommendations</a>
+</div>
+
+<div class="preferences-layout">
+  <div class="preferences-main">
+    <form method="post" class="panel form-panel" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-section">
+        <h2>Interests</h2>
+        <label class="field">
+          <span class="field-label">Interest tags</span>
+          {{ form.interests(class_="input", placeholder="AI/ML, Design, Photography, Community") }}
+          <span class="field-hint">Comma-separated. These are matched against club tags and descriptions.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Tell us what you enjoy</span>
+          {{ form.free_text(class_="input textarea", rows=4, placeholder="I want to build apps, meet creative people, and work on social-impact projects.") }}
+          <span class="field-hint">Free text is used for semantic matching against club descriptions, events, and announcements.</span>
+        </label>
+        <div class="form-grid-2">
+          <label class="field">
+            <span class="field-label">Weekly commitment</span>
+            {{ form.commitment(class_="input") }}
+          </label>
+          <label class="field">
+            <span class="field-label">Meeting style</span>
+            {{ form.meeting_style(class_="input") }}
+          </label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <span class="form-note">{{ icon('info', 15) }} Recommendations refresh when you save.</span>
+        <button class="button button-primary" type="submit">{{ icon('check', 17) }} Save preferences</button>
+      </div>
+    </form>
+
+    <section class="panel">
+      <div class="section-head">
+        <div><p class="eyebrow">{{ icon('clock', 14) }} Time ranges</p><h2>Weekly availability</h2></div>
+      </div>
+      <p class="form-help">Schedule compatibility uses actual start and end times, not just days.</p>
+      <div class="availability-list">
+        {% for window in preferences.availability_windows %}
+        <div class="availability-row">
+          <span class="availability-day">{{ window.day_name }}</span>
+          <span class="availability-time">{{ window.start_time|time }} – {{ window.end_time|time }}</span>
+          <form method="post" action="{{ url_for('main.delete_availability', window_id=window.id) }}">
+            {{ csrf_field() }}
+            <button class="icon-button subtle danger" title="Remove availability">{{ icon('trash', 15) }}</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="muted">No availability windows yet. Add one below to unlock schedule-fit scores.</p>
+        {% endfor %}
+      </div>
+      <form method="post" action="{{ url_for('main.add_availability') }}" class="availability-form">
+        {{ availability_form.hidden_tag() }}
+        <label class="field"><span class="field-label">Day</span>{{ availability_form.day_of_week(class_="input") }}</label>
+        <label class="field"><span class="field-label">From</span>{{ availability_form.start_time(class_="input") }}</label>
+        <label class="field"><span class="field-label">To</span>{{ availability_form.end_time(class_="input") }}</label>
+        <button class="button button-soft" type="submit">{{ icon('plus', 16) }} Add window</button>
+      </form>
+    </section>
+  </div>
+
+  <aside class="preferences-rail">
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('sparkles', 18) }} <h3>Your match profile</h3></div>
+      <div class="profile-summary">
+        <span class="big-avatar">{{ current_user.initials }}</span>
+        <div><strong>{{ current_user.display_name }}</strong><small>@{{ current_user.username }} · {{ 'Officer' if officer_club_count else 'Member' }}</small></div>
+      </div>
+      <div class="tag-row">
+        {% for interest in preferences.interest_list[:6] %}<span class="tag">{{ interest }}</span>{% else %}<span class="muted">Add interests above.</span>{% endfor %}
+      </div>
+    </section>
+    <section class="rail-card">
+      <div class="rail-head">{{ icon('shield', 18) }} <h3>Role</h3></div>
+      <p class="rail-copy">{{ 'You can manage events and announcements for ' + officer_club_count|string + ' club(s).' if officer_club_count else 'Join a club to participate. Club officers can create events and post announcements.' }}</p>
+      {% if officer_club_count %}<a class="button button-soft button-block" href="{{ url_for('officer.tools') }}">Open officer tools</a>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

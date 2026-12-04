@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon %}
+{% block title %}Request expired · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="error-page">
+  <span class="error-code">400</span>
+  <h1>That request expired</h1>
+  <p>Refresh the page and try again. Your session security token may have expired.</p>
+  <div class="error-actions">
+    <a class="button button-primary" href="{{ url_for('main.dashboard') }}">{{ icon('home', 16) }} Back home</a>
+  </div>
+</div>
+{% endblock %}

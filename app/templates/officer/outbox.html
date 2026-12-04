@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, empty_state %}
+{% block title %}Notification outbox · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">{{ icon('mail', 14) }} Delivery records</p>
+    <h1>Notification outbox</h1>
+    <p>Simulated SMS and calendar-email records for events and announcements.</p>
+  </div>
+  <a class="button button-soft" href="{{ url_for('notifications.settings') }}">{{ icon('settings', 17) }} My settings</a>
+</div>
+
+<div class="events-toolbar">
+  <div class="view-switch">
+    <a class="view-chip {{ 'is-active' if selected_channel == 'all' }}" href="{{ url_for('officer.outbox') }}">All channels</a>
+    <a class="view-chip {{ 'is-active' if selected_channel == 'SMS' }}" href="{{ url_for('officer.outbox', channel='SMS') }}">SMS</a>
+    <a class="view-chip {{ 'is-active' if selected_channel == 'CALENDAR_EMAIL' }}" href="{{ url_for('officer.outbox', channel='CALENDAR_EMAIL') }}">Calendar email</a>
+  </div>
+  <span class="demo-badge">{{ icon('info', 14) }} Simulated delivery</span>
+</div>
+
+<div class="panel outbox-panel">
+  <div class="outbox-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Recipient</th><th>Channel</th><th>Message</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+        {% for item in notifications %}
+        <tr>
+          <td><strong>{{ item.user.display_name }}</strong><small>@{{ item.user.username }}</small></td>
+          <td><span class="channel-chip {{ item.channel|lower }}">{{ item.channel|replace('_', ' ')|title }}</span></td>
+          <td><strong>{{ item.title }}</strong><small>{{ item.body|truncate(80, true) }}</small></td>
+          <td><span class="status-chip {{ item.status|lower }}">{{ item.status|title }}</span></td>
+          <td><span class="muted">{{ item.created_at|relative }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">{{ empty_state('No deliveries yet', 'Publish an event or announcement to generate records.', 'mail') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="tip-card wide-tip">
+  <span class="tip-icon">{{ icon('phone', 20) }}</span>
+  <div><strong>Twilio-ready architecture</strong><p>Simulated SMS is the default. A Twilio sender can be enabled with environment variables without rebuilding the notification flow.</p></div>
+</section>
+{% endblock %}

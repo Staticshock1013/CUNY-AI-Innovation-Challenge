@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, fit_badge, avatar %}
+{% block title %}{{ event.title }} · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="event-detail-hero" style="--accent: {{ event.club.accent }}">
+  <div class="event-detail-image"><img src="{{ url_for('static', filename=event.club.image) }}" alt=""></div>
+  <div class="event-detail-copy">
+    <div class="tag-row">{{ fit_badge(fit) }}<span class="tag">{{ event.category or event.club.category }}</span></div>
+    <h1>{{ event.title }}</h1>
+    <p class="event-detail-meta">{{ icon('calendar', 16) }} {{ event.date_label }} · {{ event.time_label }}</p>
+    <p class="event-detail-meta">{{ icon('pin', 16) }} {{ event.location or event.club.location }}</p>
+    <a class="event-club-link" href="{{ url_for('clubs.detail', club_id=event.club.id) }}">{{ event.club.emoji }} {{ event.club.name }} {{ icon('chevron-right', 14) }}</a>
+    <div class="event-detail-actions">
+      {% include "events/_rsvp.html" %}
+      <a class="button button-primary" href="{{ google_url }}" target="_blank" rel="noopener">{{ icon('google', 16) }} Add to Google Calendar</a>
+      <a class="button button-ghost" href="{{ ics_url }}">{{ icon('download', 16) }} Download .ics</a>
+    </div>
+  </div>
+</div>
+
+<div class="detail-columns">
+  <section class="panel">
+    <h2>About this event</h2>
+    <p class="prose">{{ event.description or 'No description provided.' }}</p>
+    <div class="schedule-callout">
+      <span>{{ icon('clock', 20) }}</span>
+      <div><strong>{{ fit.label }}</strong><p>{{ fit.reason }}</p></div>
+    </div>
+  </section>
+  <aside class="rail-card">
+    <div class="rail-head">{{ icon('users', 18) }} <h3>Who's going</h3></div>
+    <div class="attendee-stack">
+      {% for rsvp in event.rsvps[:5] %}{{ avatar(rsvp.user, 'sm') }}{% endfor %}
+      <span class="attendee-copy">{{ event.rsvp_count }} student{{ '' if event.rsvp_count == 1 else 's' }} going</span>
+    </div>
+    <div class="detail-list">
+      <div><span>Club</span><strong>{{ event.club.name }}</strong></div>
+      <div><span>Date</span><strong>{{ event.date_label }}</strong></div>
+      <div><span>Time</span><strong>{{ event.time_label }}</strong></div>
+      <div><span>Location</span><strong>{{ event.location or 'TBD' }}</strong></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

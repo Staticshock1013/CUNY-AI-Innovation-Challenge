@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon %}
+{% block title %}Access denied · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="error-page">
+  <span class="error-code">403</span>
+  <h1>Officer access required</h1>
+  <p>Only officers of this club can manage events, announcements, rosters, or analytics.</p>
+  <div class="error-actions">
+    <a class="button button-primary" href="{{ url_for('main.dashboard') }}">{{ icon('home', 16) }} Back home</a>
+    <a class="button button-ghost" href="{{ url_for('main.discover') }}">Find a club</a>
+  </div>
+</div>
+{% endblock %}

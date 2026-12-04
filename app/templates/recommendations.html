@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "components/_ui.html" import icon, match_badge, club_thumb, empty_state %}
+{% block title %}Recommendations · CUNY ClubHub{% endblock %}
+{% block content %}
+<div class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">{{ icon('sparkles', 14) }} AI-powered discovery</p>
+    <h1>Recommended for you</h1>
+    <p>Semantic text matching, interest overlap, schedule fit, and commitment alignment.</p>
+  </div>
+  <a class="button button-soft" href="{{ url_for('main.preferences') }}">{{ icon('settings', 17) }} Edit preferences</a>
+</div>
+
+<section class="match-profile-banner">
+  <div>
+    <span class="eyebrow">{{ icon('user', 14) }} Your profile</span>
+    <div class="tag-row">
+      {% for interest in preferences.interest_list[:8] %}<span class="tag">{{ interest }}</span>{% else %}<span class="muted">No interest tags yet.</span>{% endfor %}
+    </div>
+    <p class="muted">{{ preferences.free_text or 'Add a short description of what you enjoy to improve semantic matching.' }}</p>
+  </div>
+  <div class="match-profile-meta">
+    <span><strong>{{ preferences.availability_windows|length }}</strong><small>availability windows</small></span>
+    <span><strong>{{ preferences.commitment }}/5</strong><small>commitment</small></span>
+  </div>
+</section>
+
+<div class="recommendation-grid">
+  {% for rec in recommendations %}
+  <article class="recommendation-card">
+    <div class="recommendation-top">
+      <a class="reco-thumb large" href="{{ url_for('clubs.detail', club_id=rec.club.id) }}">
+        {{ club_thumb(rec.club) }}
+      </a>
+      <div class="recommendation-copy">
+        <div class="reco-title-row">
+          <a href="{{ url_for('clubs.detail', club_id=rec.club.id) }}" class="reco-title">{{ rec.club.name }}</a>
+          {{ match_badge(rec.percent) }}
+        </div>
+        <div class="tag-row"><span class="tag">{{ rec.club.category }}</span><span class="tag">{{ rec.schedule_label }}</span><span class="tag">{{ rec.club.meeting_label }}</span></div>
+        <p class="reco-reason">{{ rec.reasons[0] }}</p>
+      </div>
+    </div>
+    <div class="explanation-list">
+      {% for reason in rec.reasons %}
+      <p>{{ icon('check-circle', 15) }} {{ reason }}</p>
+      {% endfor %}
+    </div>
+    <details class="score-details">
+      <summary>{{ icon('chart', 15) }} Why this score?</summary>
+      <div class="factor-list">
+        {% for label, value in rec.factors.items() %}
+        <div class="factor-row">
+          <span>{{ label }}</span>
+          <div class="factor-track"><span style="width: {{ value }}%"></span></div>
+          <strong>{{ value }}%</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+    <div class="recommendation-actions">
+      {% with club = rec.club %}{% include "clubs/_membership.html" %}{% endwith %}
+      <a class="text-link small" href="{{ url_for('clubs.detail', club_id=rec.club.id) }}">View club {{ icon('arrow-right', 14) }}</a>
+    </div>
+  </article>
+  {% else %}
+    {{ empty_state('No recommendations yet', 'Add interests and availability to generate personalized matches.', 'sparkles') }}
+  {% endfor %}
+</div>
+{% endblock %}
