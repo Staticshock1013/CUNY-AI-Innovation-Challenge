@@ -405,3 +405,205 @@ select.form-input { cursor: pointer; }
   .detail-card { flex-direction: column; }
   .detail-card__img { width: 100%; height: 160px; }
 }
+
+/* ============================================================
+   ONBOARDING / SIGNUP DECISION TREE STYLES
+   ============================================================ */
+
+/* ---- Two-panel shell ---- */
+.onboard-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---- Left brand panel ---- */
+.onboard-brand {
+  width: 300px;
+  min-width: 300px;
+  background: linear-gradient(160deg, #0d2b5e 0%, #0f1e40 60%, #0a1628 100%);
+  border-right: 1px solid var(--cds-border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 32px;
+  gap: 0;
+}
+.onboard-logo svg { width: 56px; height: 56px; }
+.onboard-brand-name {
+  font-size: 22px; font-weight: 700; color: #fff;
+  margin: 16px 0 4px; text-align: center;
+}
+.onboard-brand-tag { font-size: 13px; color: var(--cds-text-secondary); text-align: center; margin-bottom: 40px; }
+
+/* ---- Progress stepper ---- */
+.onboard-steps {
+  display: flex; flex-direction: column; gap: 0; width: 100%; margin-bottom: 40px;
+}
+.onboard-step {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px; color: var(--cds-text-placeholder);
+  padding: 8px 0;
+}
+.onboard-step.active { color: var(--cds-text-primary); }
+.onboard-step.done   { color: var(--cds-support-success); }
+.step-circle {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: var(--cds-layer); border: 1.5px solid var(--cds-border-subtle);
+  color: var(--cds-text-placeholder);
+}
+.onboard-step.active .step-circle {
+  background: var(--cds-interactive); border-color: var(--cds-interactive); color: #fff;
+}
+.onboard-step.done .step-circle {
+  background: rgba(66,190,101,0.2); border-color: var(--cds-support-success); color: var(--cds-support-success);
+}
+.step-connector {
+  width: 1.5px; height: 20px; background: var(--cds-border-subtle);
+  margin-left: 13px;
+}
+.onboard-quote {
+  font-size: 12px; color: var(--cds-text-placeholder); font-style: italic;
+  text-align: center; line-height: 1.6; margin-top: auto; padding-top: 24px;
+  border-top: 1px solid var(--cds-border-subtle); width: 100%;
+}
+
+/* ---- Right form panel ---- */
+.onboard-form-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  overflow-y: auto;
+  background: var(--cds-background);
+}
+
+/* ---- Onboard card ---- */
+.onboard-card {
+  background: var(--cds-layer);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 10px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 480px;
+}
+.onboard-card--wide { max-width: 680px; }
+.onboard-card__title { font-size: 20px; font-weight: 700; color: var(--cds-text-primary); margin-bottom: 6px; }
+.onboard-card__sub   { font-size: 13px; color: var(--cds-text-secondary); margin-bottom: 24px; }
+
+/* ---- Role badge ---- */
+.onboard-role-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; padding: 4px 10px;
+  border-radius: 20px; margin-bottom: 12px;
+}
+.onboard-role-badge.officer {
+  background: rgba(15,98,254,0.15); color: #78a9ff; border: 1px solid rgba(15,98,254,0.3);
+}
+.onboard-role-badge.member {
+  background: rgba(66,190,101,0.12); color: #42be65; border: 1px solid rgba(66,190,101,0.3);
+}
+
+/* ---- Alert ---- */
+.onboard-alert {
+  width: 100%; max-width: 480px;
+  padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 12px;
+}
+.onboard-alert--success { background: rgba(66,190,101,0.1); color: #42be65; border: 1px solid rgba(66,190,101,0.3); }
+.onboard-alert--error   { background: rgba(250,77,86,0.1);  color: #fa4d56; border: 1px solid rgba(250,77,86,0.3); }
+
+/* ---- Onboarding info box ---- */
+.onboard-info-box {
+  background: rgba(15,98,254,0.08); border: 1px solid rgba(15,98,254,0.25);
+  border-radius: 6px; padding: 12px 14px; font-size: 12px; color: #78a9ff;
+  line-height: 1.6; margin-top: 8px;
+}
+.onboard-footer-link { text-align: center; margin-top: 20px; font-size: 13px; color: var(--cds-text-secondary); }
+.onboard-footer-link a { color: var(--cds-link-primary); }
+.form-required { color: var(--cds-support-error); }
+
+/* ---- ROLE SELECTION CARDS ---- */
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.role-card {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--cds-layer-02); border: 2px solid var(--cds-border-subtle);
+  border-radius: 10px; padding: 20px 16px;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+.role-card:hover { border-color: var(--cds-interactive); background: rgba(15,98,254,0.05); }
+.role-card.selected {
+  border-color: var(--cds-interactive);
+  background: rgba(15,98,254,0.1);
+}
+.role-card.selected .role-card__check { opacity: 1; color: var(--cds-interactive); }
+
+.role-radio { position: absolute; opacity: 0; pointer-events: none; }
+.role-card__icon  { font-size: 28px; margin-bottom: 10px; }
+.role-card__title { font-size: 15px; font-weight: 700; color: var(--cds-text-primary); margin-bottom: 8px; }
+.role-card__desc  { font-size: 12px; color: var(--cds-text-secondary); line-height: 1.5; margin-bottom: 12px; }
+.role-card__perks {
+  list-style: none; padding: 0; margin: 0;
+  font-size: 12px; color: var(--cds-support-success); line-height: 1.8;
+}
+.role-card__check {
+  position: absolute; top: 12px; right: 12px;
+  opacity: 0; transition: opacity 0.15s;
+  color: var(--cds-text-placeholder);
+}
+.role-card__check svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+/* ---- MEMBER CLUB SEARCH ---- */
+.member-search-bar {
+  display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;
+}
+.member-search-input-wrap {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--cds-layer-02); border: 1px solid var(--cds-border-subtle);
+  border-radius: 6px; padding: 0 12px;
+}
+.member-search-input-wrap svg { width: 16px; height: 16px; fill: none; stroke: var(--cds-text-secondary); stroke-width: 2; flex-shrink: 0; }
+.member-search-input-wrap .form-input { background: transparent; border: none; padding: 10px 0; }
+.member-search-input-wrap .form-input:focus { border: none; }
+
+.member-club-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
+
+.member-club-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--cds-layer-02); border: 1.5px solid var(--cds-border-subtle);
+  border-radius: 8px; padding: 12px; cursor: pointer;
+  transition: border-color 0.12s; position: relative;
+}
+.member-club-row:hover { border-color: var(--cds-interactive); }
+.member-club-row.selected {
+  border-color: var(--cds-interactive);
+  background: rgba(15,98,254,0.08);
+}
+.member-club-row.selected .member-club-row__check { color: var(--cds-interactive); opacity: 1; }
+.club-checkbox { position: absolute; opacity: 0; pointer-events: none; }
+.member-club-row__check {
+  flex-shrink: 0; color: var(--cds-text-placeholder); opacity: 0.3; transition: opacity 0.12s;
+  align-self: center;
+}
+.member-club-row__check svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+.member-join-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--cds-border-subtle);
+}
+.member-selected-count { font-size: 13px; color: var(--cds-text-secondary); }
+
+/* ---- Responsive onboarding ---- */
+@media (max-width: 768px) {
+  .onboard-shell { flex-direction: column; }
+  .onboard-brand { width: 100%; min-width: unset; flex-direction: row; flex-wrap: wrap; padding: 24px; gap: 12px; }
+  .onboard-steps, .onboard-quote { display: none; }
+  .role-grid { grid-template-columns: 1fr; }
+  .onboard-card { padding: 24px 20px; }
+  .member-join-footer { flex-direction: column; gap: 12px; align-items: stretch; }
+}
+

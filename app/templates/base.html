@@ -97,10 +97,10 @@
         ('clubs.index',      'Clubs',          'M16 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.42 0 8 1.79 8 4v2H8v-2c0-2.21 3.58-4 8-4z'),
         ('main.notifications','Notifications', 'M28 24H4l3-6V13a9 9 0 0 1 18 0v5z M13 28a3 3 0 0 0 6 0'),
         ('main.involvement', 'My Involvement', 'M2 12 L16 4 L30 12 L30 28 L2 28 Z'),
-        ('main.officer_tools','Officer Tools', 'M16 2L2 9v14l14 7 14-7V9L16 2z'),
+        ('main.officer_tools','Officer Tools', 'M16 2L2 9v14l14 7 14-7V9L16 2z') if user.get('is_officer') else None,
         ('main.settings',    'Settings',       'M16 10a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm14 5h-2.07A12.1 12.1 0 0 0 23 9.1L24.49 7.6a1 1 0 0 0 0-1.41L21.8 3.5a1 1 0 0 0-1.41 0L18.9 5A12.1 12.1 0 0 0 17 2.07V0h-2v2.07A12.1 12.1 0 0 0 9.1 7L7.6 5.51a1 1 0 0 0-1.41 0L3.5 8.2a1 1 0 0 0 0 1.41L5 11.1A12.1 12.1 0 0 0 2.07 13H0v2h2.07A12.1 12.1 0 0 0 5 20.9L3.51 22.4a1 1 0 0 0 0 1.41l2.69 2.69a1 1 0 0 0 1.41 0L9.1 25A12.1 12.1 0 0 0 13 27.93V30h2v-2.07'),
       ] %}
-      {% for endpoint, label, icon_path in nav %}
+      {% for item in nav %}{% if item %}{% set endpoint, label, icon_path = item %}
       <li class="cds--side-nav__item {% if request.endpoint == endpoint %}cds--side-nav__item--active{% endif %}">
         <a class="cds--side-nav__link" href="{{ url_for(endpoint) }}">
           <span class="cds--side-nav__icon">
@@ -114,7 +114,7 @@
           </span>
         </a>
       </li>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </ul>
 
     <div class="side-user">

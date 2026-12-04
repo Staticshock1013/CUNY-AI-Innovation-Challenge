@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, session
+from flask import Blueprint, render_template, session, redirect, url_for, flash
 from app.data import CLUBS, EVENTS, NOTIFICATIONS, CURRENT_USER
 
 main = Blueprint("main", __name__)
@@ -42,6 +42,9 @@ def involvement():
 @main.route("/officer-tools")
 def officer_tools():
     user = session.get("user", CURRENT_USER)
+    if not user.get("is_officer"):
+        flash("Officer Tools are only available to club officers.", "error")
+        return redirect(url_for("main.index"))
     return render_template("officer_tools.html", user=user,
                            unread_count=sum(1 for n in NOTIFICATIONS if not n["read"]))
 

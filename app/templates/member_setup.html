@@ -1,0 +1,94 @@
+{% extends "onboard_base.html" %}
+{% set step = 3 %}
+{% block title %}Find Your Clubs — CUNY ClubHub{% endblock %}
+{% block form %}
+
+<div class="onboard-card onboard-card--wide">
+  <div class="onboard-role-badge member">🎓 Member Setup</div>
+  <h2 class="onboard-card__title">Find clubs to join</h2>
+  <p class="onboard-card__sub">Search clubs at <strong>{{ pending.campus }}</strong> and select the ones you want to join. You can skip and join later.</p>
+
+  <!-- Search + filter bar -->
+  <form method="GET" class="member-search-bar" id="searchForm">
+    <div class="member-search-input-wrap">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="8"/><line x1="21.41" y1="21.41" x2="28" y2="28"/></svg>
+      <input class="form-input" type="search" name="search" value="{{ search }}"
+             placeholder="Search clubs by name or interest..." aria-label="Search clubs"/>
+    </div>
+    <div class="filter-tabs" style="margin-bottom:0">
+      <a href="?search={{ search }}" class="filter-tab {% if not selected_category %}active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="?search={{ search }}&category={{ cat }}" class="filter-tab {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+  </form>
+
+  <!-- Club selection form -->
+  <form method="POST" id="joinForm">
+    <div class="member-club-list">
+      {% for club in clubs %}
+      <label class="member-club-row {% if club.id in (pending.get('joined_clubs') or []) %}selected{% endif %}" for="club-{{ club.id }}">
+        <input type="checkbox" name="join_clubs" id="club-{{ club.id }}" value="{{ club.id }}"
+               class="club-checkbox"/>
+        <img src="{{ club.image }}" alt="{{ club.name }}" class="ch-card__thumb"/>
+        <div class="ch-card__body">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+            <span class="ch-card__title">{{ club.name }}</span>
+            <span class="ch-card__match">★ {{ club.match }}% Match</span>
+          </div>
+          <div class="ch-card__tags">
+            {% for tag in club.tags %}<span class="ch-tag ch-tag--blue">{{ tag }}</span>{% endfor %}
+          </div>
+          <p class="ch-card__desc">{{ club.description }}</p>
+          <p class="ch-card__meta">👥 {{ club.members }} members · {{ club.campus }}</p>
+        </div>
+        <div class="member-club-row__check">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M6 10l3 3 5-5" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+      </label>
+      {% endfor %}
+
+      {% if not clubs %}
+      <div class="empty-state" style="padding:24px">
+        No clubs match your search. <a href="?">Clear search →</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="member-join-footer">
+      <span class="member-selected-count" id="selectedCount">0 clubs selected</span>
+      <div style="display:flex;gap:10px">
+        <a href="{{ url_for('main.index') }}" class="btn-ghost">Skip for now</a>
+        <button class="btn-primary" type="submit">Join Selected &amp; Enter →</button>
+      </div>
+    </div>
+  </form>
+
+</div>
+
+<script>
+  const checkboxes = document.querySelectorAll('.club-checkbox');
+  const countEl = document.getElementById('selectedCount');
+
+  function updateCount() {
+    const n = document.querySelectorAll('.club-checkbox:checked').length;
+    countEl.textContent = n === 0 ? 'No clubs selected yet'
+                         : n === 1 ? '1 club selected'
+                         : n + ' clubs selected';
+  }
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      cb.closest('.member-club-row').classList.toggle('selected', cb.checked);
+      updateCount();
+    });
+  });
+  updateCount();
+
+  // Live search on input
+  document.querySelector('input[name="search"]').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('searchForm').submit(); }
+  });
+</script>
+
+{% endblock %}

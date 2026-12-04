@@ -1,0 +1,58 @@
+{% extends "onboard_base.html" %}
+{% set step = 3 %}
+{% block title %}Set Up Your Club — CUNY ClubHub{% endblock %}
+{% block form %}
+
+<div class="onboard-card">
+  <div class="onboard-role-badge officer">🛡️ Officer Setup</div>
+  <h2 class="onboard-card__title">Create your club</h2>
+  <p class="onboard-card__sub">Tell us about the club you want to start at <strong>{{ pending.campus }}</strong>.</p>
+
+  <form method="POST" class="onboard-form">
+    <div class="form-group">
+      <label class="form-label">Club Name <span class="form-required">*</span></label>
+      <input class="form-input" type="text" name="club_name"
+             placeholder="e.g. AI Innovation Society" required autofocus/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-input" name="club_category">
+        <option value="Technology">Technology</option>
+        <option value="Business">Business</option>
+        <option value="Arts & Culture">Arts &amp; Culture</option>
+        <option value="Academic">Academic</option>
+        <option value="Sports">Sports</option>
+        <option value="Social Justice">Social Justice</option>
+        <option value="Health & Wellness">Health &amp; Wellness</option>
+        <option value="Environment">Environment</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Short Description</label>
+      <textarea class="form-input" name="club_description" rows="3"
+        placeholder="What is your club about? What will members do?"></textarea>
+    </div>
+
+    <div class="onboard-info-box">
+      <strong>🛡️ Officer access includes:</strong>
+      <ul style="margin:8px 0 0 16px; font-size:12px; line-height:1.8">
+        <li>Publish and manage events</li>
+        <li>Upload flyers — AI extracts event details automatically</li>
+        <li>View club analytics and member engagement</li>
+        <li>Manage club membership</li>
+      </ul>
+    </div>
+
+    <button class="btn-primary btn-block" type="submit" style="margin-top:16px">
+      Create Club &amp; Go to Officer Tools →
+    </button>
+  </form>
+
+  <div class="onboard-footer-link">
+    <a href="{{ url_for('auth.choose_role') }}">← Back to role selection</a>
+  </div>
+</div>
+
+{% endblock %}
