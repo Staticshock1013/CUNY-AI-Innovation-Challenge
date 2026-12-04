@@ -49,3 +49,10 @@ The app runs locally with seeded demo data. External SMS/email/calendar APIs are
 - Rewrote AI recommendation reasons for natural language and proper acronym formatting.
 - Normalized directory-sourced club display names while preserving source notes.
 - Repaired documentation encoding and added copy/UTF-8 tests.
+
+## Carbon Builder installation
+
+- Installed Carbon Builder skill v1.3.1 project-scoped.
+- Configured the hosted Carbon MCP server in `opencode.json`.
+- Added usage, authentication, update, and verification documentation.
+- IBMid OAuth remains a user-completed browser step.

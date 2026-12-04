@@ -159,6 +159,7 @@ CUNY AI Challenge/
 - [Demo Script](docs/DEMO_SCRIPT.md)
 - [Responsible AI](docs/RESPONSIBLE_AI.md)
 - [Data Sources](docs/DATA_SOURCES.md)
+- [Carbon Builder + Carbon MCP](docs/CARBON_MCP.md)
 
 ## Notification behavior
 

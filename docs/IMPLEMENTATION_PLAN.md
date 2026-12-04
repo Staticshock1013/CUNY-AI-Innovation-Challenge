@@ -85,3 +85,10 @@
 - [x] Normalized display names for directory-sourced clubs while preserving source notes.
 - [x] Repaired documentation encoding and grammar issues.
 - [x] Added copy/pluralization/UTF-8 tests.
+
+### Carbon Builder installation (2026-12-04)
+- [x] Installed project-scoped Carbon Builder skill in `.opencode/skills/carbon-builder/`.
+- [x] Added project `opencode.json` for the hosted Carbon MCP server.
+- [x] Documented IBMid authentication and verification in `docs/CARBON_MCP.md`.
+- [x] Added an AGENTS.md rule requiring Carbon MCP verification for Carbon design/accessibility work.
+- [ ] Complete IBMid OAuth sign-in.

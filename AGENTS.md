@@ -43,6 +43,8 @@ CUNY ClubHub is an AI-powered college club management and event discovery platfo
 - Keep notification delivery behind the `SmsSender` interface; simulated delivery is the default.
 - Google Calendar links and `.ics` downloads must remain functional without external credentials.
 - Keep the UI responsive and accessible.
+- For Carbon component, usage, or accessibility work, load the `carbon-builder` skill and verify Carbon facts through Carbon MCP before changing UI code.
+- Do not add a Carbon runtime dependency or convert the Flask/Jinja frontend to React unless explicitly requested.
 
 ## Do Not
 
