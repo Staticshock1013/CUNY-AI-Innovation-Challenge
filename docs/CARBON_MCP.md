@@ -2,13 +2,14 @@
 
 ## Installed components
 
-- **Carbon Builder skill:** `.opencode/skills/carbon-builder/`
+- **Carbon Builder skill (OpenCode):** `.opencode/skills/carbon-builder/`
+- **Carbon Builder skill (IBM Bob):** `.bob/skills/carbon-builder/`
 - **Skill version:** 1.3.1
 - **MCP server:** `carbon-mcp`
 - **Server URL:** `https://mcp.carbondesignsystem.com/mcp`
 - **OpenCode config:** `opencode.json`
 
-The skill is project-scoped and committed with the repository so the same Carbon guidance is available to every team member.
+Both copies are project-scoped and committed so the same Carbon guidance is available in OpenCode and IBM Bob.
 
 ## Current status
 
@@ -33,6 +34,20 @@ Then, from the project directory:
 Alternatively, open OpenCode and use `/mcps`, select `carbon-mcp`, and complete the browser sign-in.
 
 OAuth credentials are stored by OpenCode outside the repository. Never commit tokens, session IDs, or `.env` credentials.
+
+### IBM Bob
+
+IBM Bob reads the Carbon Builder skill from `.bob/skills/carbon-builder/`. That folder is the official Carbon Builder 1.3.1 archive:
+
+https://raw.githubusercontent.com/carbon-design-system/carbon-mcp/main/public/skills/carbon-builder.zip
+
+Bob still needs the hosted Carbon MCP server, which the skill does not configure by itself. In the Bob app:
+
+1. Open Settings, then Plugins, then View catalog.
+2. Search for Carbon and install the `carbon` plugin globally. That plugin adds Carbon MCP and the Carbon Builder skill.
+3. Authenticate with an IBMid when Bob asks. Sign in only inside Bob. Do not put the IBMid password, token, or session ID in the repository.
+
+The remote server URL is `https://mcp.carbondesignsystem.com/mcp`. Confirm the skill with `/list-skills` inside Bob. Skill activation asks for approval unless Auto-Approve is turned on in Bob's settings.
 
 ## Verify installation
 
@@ -87,6 +102,6 @@ Download the newest skill archive:
 https://raw.githubusercontent.com/carbon-design-system/carbon-mcp/main/public/skills/carbon-builder.zip
 ```
 
-Replace `.opencode/skills/carbon-builder/`, then start a new OpenCode session.
+Replace `.opencode/skills/carbon-builder/` and `.bob/skills/carbon-builder/`, then start a new OpenCode or IBM Bob session.
 
 The `carbon-mcp` remote URL is maintained in `opencode.json`.
