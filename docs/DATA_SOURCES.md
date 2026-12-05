@@ -17,7 +17,7 @@ Graduate and professional schools in the directory are excluded from the campus 
 
 ## Seed dataset
 
-`app/seed_data/cuny_clubs.py` contains the selected names. Duplicate directory rows and obvious typos are normalized for display. Descriptions, meeting schedules, locations, categories, emojis, and artwork are generated demo data because the directory does not provide those fields.
+`app/seed_data/cuny_clubs.py` contains the selected names. Duplicate directory rows and obvious typos are normalized for display. Descriptions, meeting schedules, locations, categories, and artwork are generated demo data because the directory does not provide those fields.
 
 ### BMCC requirement
 
@@ -71,14 +71,17 @@ The BMCC demo includes the requested clubs:
 
 ## Images and flyer fixture
 
-- Clubs without a supplied mark use locally generated category SVG in `app/static/images/`.
-- Twenty-nine clubs from the reference sheets use optimized WebP files in `app/static/images/logos/`. Those files are illustrative demo assets, not official club or CUNY logos. Each one is labeled “Illustrative” in discovery, search, recommendations, and club profiles, with alternative text and an emoji fallback if the file fails to load.
-- The reference sheets contained exact duplicate images. Duplicate club artwork (a second drawing of a club that already had a logo) was not stored. Two sheet labels were not added as clubs because they are not in the directory: SMITH (Student Investment Fund) and Baruch Crypto Club.
-- Verified names stay on the existing club records. No second row was created for a directory duplicate such as BMCC Photography Club.
+- Club artwork is locally generated SVG in `app/static/images/` unless a club-specific logo is configured.
 - `tests/fixtures/sample_flyer.png` is a generated flyer used for OCR and review-flow tests.
 
-## Logo verification and reuse
+## Campus hero photographs
 
-Club names for the WebP set were checked against the CUNY Student Organizations Directory on December 5, 2026 (same endpoint as above). A listing is the activity signal the directory provides; it does not publish a separate inactive flag. Directory spellings that differ from the display name, including the BMCC programming-club typo and the City Tech ASME row, are stored beside the asset in `ILLUSTRATIVE_LOGOS`.
+Campus hero photographs are locally stored in `app/static/images/campuses/` and were downloaded from Wikimedia Commons. Each image is resized for web use. Author, license, and source links are recorded in `app/campus_images.py` and shown on the in-app Photo Credits page.
 
-The [CUNY media library guide](https://www.cuny.edu/website/cuny-wp-user-guide/media-library/) explains how staff insert files in the WordPress editor. It does not grant permission to reuse campus photography or every media-library file. Directory profile-picture URLs were therefore not downloaded or hotlinked. Attribution for the local marks is “Illustrative demo asset supplied for CUNY ClubHub. Not an official club, campus, or CUNY logo.”
+The 19 landscape campus photos use CC BY, CC BY-SA, CC0, or public-domain licenses. Attribution is provided in the app and each card links back to its Wikimedia Commons file page.
+
+## Club logos
+
+Nineteen clubs use logo crops supplied in the CUNY ClubHub logo boards. The trimmed PNG files live in `app/static/images/club-logos/` and are mapped to their clubs in `CLUB_IMAGE_OVERRIDES` in `app/seed.py`.
+
+Source boards are stored in `data/source/` for reference.

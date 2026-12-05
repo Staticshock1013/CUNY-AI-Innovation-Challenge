@@ -3,17 +3,20 @@
 {% block title %}{{ event.title }} · CUNY ClubHub{% endblock %}
 {% block content %}
 <div class="event-detail-hero" style="--accent: {{ event.club.accent }}">
-  <div class="event-detail-image {% if event.club.logo_record %}is-logo{% endif %}"><img class="{% if event.club.logo_record %}is-logo{% endif %}" src="{{ url_for('static', filename=event.club.image) }}" alt="{{ event.club.image_alt }}"></div>
+  <div class="event-detail-image"><img src="{{ url_for('static', filename=event.club.image) }}" alt=""></div>
   <div class="event-detail-copy">
     <div class="tag-row">{{ fit_badge(fit) }}<span class="tag">{{ event.category or event.club.category }}</span></div>
     <h1>{{ event.title }}</h1>
     <p class="event-detail-meta">{{ icon('calendar', 16) }} {{ event.date_label }} · {{ event.time_label }}</p>
     <p class="event-detail-meta">{{ icon('pin', 16) }} {{ event.location or event.club.location }}</p>
-    <a class="event-club-link" href="{{ url_for('clubs.detail', club_id=event.club.id) }}">{{ event.club.emoji }} {{ event.club.name }} {{ icon('chevron-right', 14) }}</a>
+    <a class="event-club-link" href="{{ url_for('clubs.detail', club_id=event.club.id) }}">{{ event.club.name }} {{ icon('chevron-right', 14) }}</a>
     <div class="event-detail-actions">
       {% include "events/_rsvp.html" %}
       <a class="button button-primary" href="{{ google_url }}" target="_blank" rel="noopener">{{ icon('google', 16) }} Add to Google Calendar</a>
       <a class="button button-ghost" href="{{ ics_url }}">{{ icon('download', 16) }} Download .ics</a>
+      {% if officer_view %}
+      <a class="button button-ghost" href="{{ url_for('events.flyer', event_id=event.id) }}" target="_blank" rel="noopener">{{ icon('printer', 16) }} Printable flyer</a>
+      {% endif %}
     </div>
   </div>
 </div>
