@@ -40,3 +40,6 @@ test-results/
 
 # Local OCR tools
 tools/tesseract/
+
+# Local audit / deployment artifacts
+artifacts/

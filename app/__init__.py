@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+import logging
+import shutil
 from datetime import datetime
 from pathlib import Path
 
 import click
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import Config
+from .config import DEVELOPMENT_SECRET_KEY, Config
 from .cuny import ALL_CAMPUS, campus_label, campus_options
 from .extensions import csrf, db, login_manager, migrate
 from .models import Club, Notification
@@ -16,9 +19,19 @@ from .schema import ensure_campus_column
 from .utils import day_label, format_date, format_datetime, format_time, is_htmx, pluralize, relative_time
 
 
+logger = logging.getLogger("clubhub")
+
+
 def create_app(config_object: type[Config] | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object or Config)
+    if not logger.handlers:
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+    if app.config.get("APP_ENV") == "production" and app.config.get("SECRET_KEY") in (None, "", DEVELOPMENT_SECRET_KEY):
+        raise RuntimeError("SECRET_KEY must be set to a unique random value when APP_ENV=production.")
+    if app.config.get("TRUST_PROXY"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
@@ -137,6 +150,36 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
     def not_found(error):
         return render_template("errors/404.html"), 404
 
+    @app.errorhandler(500)
+    def server_error(error):
+        db.session.rollback()
+        return render_template("errors/500.html"), 500
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if app.config.get("SESSION_COOKIE_SECURE"):
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
+
+    @app.get("/healthz")
+    def health_check():
+        try:
+            db.session.execute(text("SELECT 1"))
+            database = "ok"
+        except Exception:
+            logger.exception("Health check database query failed")
+            database = "error"
+        payload = {
+            "status": "ok" if database == "ok" else "error",
+            "database": database,
+            "ocr": _tesseract_path(app) is not None,
+            "scheme": request.scheme,
+        }
+        return jsonify(payload), 200 if database == "ok" else 503
+
     @app.errorhandler(413)
     def file_too_large(error):
         flash("That file is too large. Uploads are limited to 10 MB.", "error")
@@ -176,9 +219,27 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
     with app.app_context():
         db.create_all()
         ensure_campus_column()
+        seeded = False
         if app.config.get("AUTO_SEED"):
             from .seed import seed_demo
 
-            seed_demo()
+            seeded = seed_demo()
 
+    if not app.config.get("TESTING"):
+        logger.info(
+            "ClubHub started: env=%s database=%s uploads=%s ocr=%s sms=%s demo_seeded_now=%s",
+            app.config.get("APP_ENV"),
+            db.engine.url.render_as_string(hide_password=True),
+            app.config["UPLOAD_FOLDER"],
+            _tesseract_path(app) or "unavailable",
+            app.config.get("SMS_PROVIDER"),
+            seeded,
+        )
     return app
+
+
+def _tesseract_path(app: Flask) -> str | None:
+    configured = app.config.get("TESSERACT_CMD")
+    if configured and Path(configured).exists():
+        return configured
+    return shutil.which("tesseract")

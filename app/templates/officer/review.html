@@ -17,12 +17,19 @@
 <div class="review-layout">
   <form method="post" class="panel form-panel" novalidate>
     {{ form.hidden_tag() }}
+    {% set confidence = extraction.confidence_json or {} %}
+    {% set checked_fields = [('title', 'Title'), ('date', 'Date'), ('start_time', 'Time'), ('location', 'Location'), ('category', 'Category')] %}
     <div class="review-confidence-strip">
-      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('ocr', 0) < 0.6 }}">{{ icon('sparkles', 14) }} OCR {{ (extraction.confidence_json.get('ocr', 0) * 100)|round|int }}%</span>
-      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('title', 0) < 0.5 }}">Title {{ (extraction.confidence_json.get('title', 0) * 100)|round|int }}%</span>
-      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('date', 0) < 0.5 }}">Date {{ (extraction.confidence_json.get('date', 0) * 100)|round|int }}%</span>
-      <span class="confidence-pill {{ 'low' if extraction.confidence_json.get('location', 0) < 0.5 }}">Location {{ (extraction.confidence_json.get('location', 0) * 100)|round|int }}%</span>
+      <span class="confidence-pill {{ 'low' if confidence.get('ocr', 0) < 0.6 }}">{{ icon('sparkles', 14) }} OCR {{ (confidence.get('ocr', 0) * 100)|round|int }}%</span>
+      {% for key, label in checked_fields %}
+      <span class="confidence-pill {{ 'low' if confidence.get(key, 0) < 0.5 }}">{{ label }} {{ (confidence.get(key, 0) * 100)|round|int }}%</span>
+      {% endfor %}
     </div>
+    {% set missing = [] %}
+    {% for key, label in checked_fields if not confidence.get(key) %}{% set _ = missing.append(label) %}{% endfor %}
+    {% if missing %}
+    <p class="warning-note">{{ icon('alert', 15) }} Not found on the flyer: {{ missing|join(', ') }}. Placeholder values were filled in, so check them before publishing.</p>
+    {% endif %}
     <div class="form-section">
       <h2>Event details</h2>
       <div class="form-grid-2">
@@ -52,7 +59,7 @@
         <span><strong>{{ extraction.filename }}</strong><small>{{ extraction.raw_text|length }} characters of OCR text</small></span>
         {{ icon('external', 16) }}
       </a>
-      {% if extraction.fields_json.get('campus') %}<p class="muted">Detected campus: {{ extraction.fields_json.get('campus') }}</p>{% endif %}
+      {% if extraction.fields_json.get('campus') and extraction.confidence_json.get('campus', 0) > 0 %}<p class="muted">Detected campus: {{ extraction.fields_json.get('campus') }}</p>{% endif %}
       {% if extraction.confidence_json.get('ocr', 0) < 0.6 %}<p class="warning-note">{{ icon('alert', 15) }} Low OCR confidence. Check all fields carefully.</p>{% endif %}
     </section>
     <section class="rail-card">

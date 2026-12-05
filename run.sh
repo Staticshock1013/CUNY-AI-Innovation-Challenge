@@ -11,6 +11,10 @@ fi
 if [ -z "${TESSERACT_CMD:-}" ] && command -v tesseract >/dev/null 2>&1; then
   export TESSERACT_CMD="$(command -v tesseract)"
 fi
+if [ -z "${TESSERACT_CMD:-}" ]; then
+  echo "Warning: Tesseract OCR was not found, so flyer extraction will be unavailable."
+  echo "  macOS: brew install tesseract    Linux: sudo apt install tesseract-ocr"
+fi
 
 PORT="${PORT:-5000}"
 

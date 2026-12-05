@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime, time, timedelta
 
+from flask import current_app
+
 from .cuny import UNDERGRADUATE_CAMPUS_CODES, campus_full_name, campus_label
 from .extensions import db
 from .models import (
@@ -117,12 +119,14 @@ def _user(
 
 def _campus_users(campus: str, campus_index: int):
     short = campus_label(campus)
+    officer_password = current_app.config["DEMO_OFFICER_PASSWORD"]
+    member_password = current_app.config["DEMO_MEMBER_PASSWORD"]
     if campus == "BMCC":
-        officer = _user("officer", "Denzell R.", "Officer123!", campus, officer=True)
+        officer = _user("officer", "Denzell R.", officer_password, campus, officer=True)
         members = [
-            _user("member", "Maya Chen", "Member123!", campus),
-            _user("jordan", "Jordan Lee", "Member123!", campus),
-            _user("priya", "Priya Patel", "Member123!", campus),
+            _user("member", "Maya Chen", member_password, campus),
+            _user("jordan", "Jordan Lee", member_password, campus),
+            _user("priya", "Priya Patel", member_password, campus),
         ]
         # Keep the BMCC demo accounts opted into SMS + calendar email.
         for user in [officer, *members]:
@@ -134,8 +138,8 @@ def _campus_users(campus: str, campus_index: int):
         return officer, members
 
     slug = campus.lower()
-    officer = _user(f"{slug}_officer", f"{short} Officer", "Officer123!", campus, officer=True)
-    member = _user(f"{slug}_member", f"{short} Student", "Member123!", campus)
+    officer = _user(f"{slug}_officer", f"{short} Officer", officer_password, campus, officer=True)
+    member = _user(f"{slug}_member", f"{short} Student", member_password, campus)
     return officer, [member]
 
 
