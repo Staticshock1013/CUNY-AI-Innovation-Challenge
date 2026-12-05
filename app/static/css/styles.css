@@ -508,21 +508,6 @@ input[type="file"] { font-size: .75rem; color: var(--muted); }
 .auth-switch { text-align: center; margin-top: 18px; color: var(--muted); font-size: .8rem; }
 .auth-switch a { color: var(--blue); font-weight: 700; }
 .auth-footer { color: var(--muted-2); font-size: .68rem; margin-top: 16px; text-align: center; }
-.demo-box { margin-top: 20px; padding: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
-.demo-box-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
-.demo-box-head strong { font-size: .78rem; }
-.demo-box-head span { color: var(--muted); font-size: .66rem; }
-.demo-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.demo-account { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: white; border-radius: 9px; padding: 8px; text-align: left; }
-.demo-account:hover { border-color: var(--accent-border); background: var(--accent-wash); }
-.demo-account.admin { grid-column: span 2; }
-.demo-account span:last-child { display: flex; flex-direction: column; }
-.demo-account strong { font-size: .72rem; }
-.demo-account small { font-size: .62rem; color: var(--muted); }
-.demo-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .62rem; font-weight: 800; flex: 0 0 auto; }
-.demo-avatar.officer { background: var(--violet-soft); color: var(--violet); }
-.demo-avatar.member { background: var(--blue-soft); color: var(--blue); }
-.demo-avatar.admin { background: var(--amber-soft); color: #9a5a00; }
 
 /* ---------- notifications ---------- */
 .notification-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
@@ -847,7 +832,6 @@ input[type="file"] { font-size: .75rem; color: var(--muted); }
   .toast-region { right: 12px; left: 12px; max-width: none; }
   .auth-card { border-radius: 18px; }
   .auth-feature-list { grid-template-columns: 1fr; }
-  .demo-accounts { grid-template-columns: 1fr; }
   .match-profile-meta { gap: 20px; }
   .factor-row { grid-template-columns: 88px 1fr 34px; }
   .officer-club-row { flex-wrap: wrap; }

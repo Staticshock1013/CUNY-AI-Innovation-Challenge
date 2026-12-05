@@ -27,23 +27,5 @@
   <cds-button class="carbon-auth-button" type="submit" kind="primary" size="lg">Sign in</cds-button>
 </form>
 
-<div class="demo-box">
-  <div class="demo-box-head"><strong>Demo accounts</strong><span>Try the role-based experience</span></div>
-  <div class="demo-accounts">
-    <button type="button" class="demo-account" data-fill-username="officer" data-fill-password="Officer123!">
-      <span class="demo-avatar officer">DR</span>
-      <span><strong>officer</strong><small>Officer123! · manages clubs</small></span>
-    </button>
-    <button type="button" class="demo-account" data-fill-username="member" data-fill-password="Member123!">
-      <span class="demo-avatar member">MC</span>
-      <span><strong>member</strong><small>Member123! A� student view</small></span>
-    </button>
-    <button type="button" class="demo-account admin" data-fill-username="admin" data-fill-password="Admin123!">
-      <span class="demo-avatar admin">CA</span>
-      <span><strong>admin</strong><small>Admin123! A� CUNY administrator</small></span>
-    </button>
-  </div>
-</div>
-
 <p class="auth-switch">New here? <a href="{{ url_for('auth.register') }}">Create your account</a></p>
 {% endblock %}

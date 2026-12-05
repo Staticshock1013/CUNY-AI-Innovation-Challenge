@@ -29,6 +29,8 @@ def test_login_uses_bmcc_campus_photo(client):
     assert b"campus-hero.svg" not in response.data
     assert b"Kidfly182" in response.data
     assert b"CC BY 4.0" in response.data
+    assert b"Demo accounts" not in response.data
+    assert b"data-fill-username" not in response.data
 
 
 def test_login_uses_username_not_email(member_client):
