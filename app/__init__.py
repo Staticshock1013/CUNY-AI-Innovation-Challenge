@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+import logging
+import shutil
 from datetime import datetime
 from pathlib import Path
 
 import click
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import Config
+from .config import DEVELOPMENT_SECRET_KEY, Config
 from .campus_images import campus_hero_photo
 from .campus_themes import campus_theme, theme_style
 from .cuny import campus_full_name, campus_label, campus_options, resolved_campus
@@ -17,10 +20,20 @@ from .models import CLUB_APPROVED, CLUB_PENDING, Club, Notification
 from .schema import clear_club_emojis, ensure_admin_and_approval_columns, ensure_campus_column
 from .utils import day_label, format_date, format_datetime, format_time, is_htmx, pluralize, relative_time
 
+logger = logging.getLogger("clubhub")
+
 
 def create_app(config_object: type[Config] | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object or Config)
+    if app.config.get("APP_ENV") == "production" and app.config.get("SECRET_KEY") in (
+        None,
+        "",
+        DEVELOPMENT_SECRET_KEY,
+    ):
+        raise RuntimeError("SECRET_KEY must be set to a unique random value when APP_ENV=production.")
+    if app.config.get("TRUST_PROXY"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
@@ -176,6 +189,22 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
         flash("That file is too large. Uploads are limited to 10 MB.", "error")
         return redirect(url_for("officer.flyers"))
 
+    @app.get("/healthz")
+    def health_check():
+        try:
+            db.session.execute(text("SELECT 1"))
+            database = "ok"
+        except Exception:
+            logger.exception("Health check database query failed")
+            database = "error"
+        payload = {
+            "status": "ok" if database == "ok" else "error",
+            "database": database,
+            "ocr": _tesseract_path(app) is not None,
+            "scheme": request.scheme,
+        }
+        return jsonify(payload), 200 if database == "ok" else 503
+
     @app.errorhandler(400)
     def bad_request(error):
         if is_htmx():
@@ -212,13 +241,31 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
         ensure_campus_column()
         ensure_admin_and_approval_columns()
         clear_club_emojis()
+        seeded = False
         if app.config.get("AUTO_SEED"):
             from .seed import seed_demo
 
-            seed_demo()
+            seeded = bool(seed_demo())
         from .seed import ensure_demo_admin, sync_club_images
 
         ensure_demo_admin()
         sync_club_images()
+        if not app.config.get("TESTING"):
+            logger.info(
+                "ClubHub started: env=%s database=%s uploads=%s ocr=%s sms=%s demo_seeded_now=%s",
+                app.config.get("APP_ENV"),
+                db.engine.url.render_as_string(hide_password=True),
+                app.config["UPLOAD_FOLDER"],
+                _tesseract_path(app) or "unavailable",
+                app.config.get("SMS_PROVIDER"),
+                seeded,
+            )
 
     return app
+
+
+def _tesseract_path(app: Flask) -> str | None:
+    configured = app.config.get("TESSERACT_CMD")
+    if configured and Path(configured).exists():
+        return configured
+    return shutil.which("tesseract")
