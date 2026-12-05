@@ -212,6 +212,29 @@ class Club(TimestampMixin, db.Model):
         )
         return future[0] if future else None
 
+    @property
+    def logo_record(self) -> dict | None:
+        from .seed_data.cuny_clubs import logo_for
+
+        return logo_for(self.campus, self.name)
+
+    @property
+    def image_alt(self) -> str:
+        if self.logo_record:
+            return f"Illustrative demo logo for {self.name}. Not an official club or CUNY mark."
+        return f"{self.category} illustration for {self.name}"
+
+    @property
+    def artwork_note(self) -> str:
+        record = self.logo_record
+        if record is None:
+            return "Category artwork is a generated demo illustration, not an official campus image."
+        return (
+            f"{record['attribution']} Listed in the CUNY Student Organizations Directory "
+            f"as “{record['directory_name']}” ({record['directory_college']}), "
+            f"retrieved {record['retrieved']}."
+        )
+
     def __repr__(self) -> str:
         return f"<Club {self.name}>"
 

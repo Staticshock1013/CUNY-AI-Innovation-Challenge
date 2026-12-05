@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/_ui.html" import icon, avatar, empty_state, fit_badge, csrf_field %}
+{% from "components/_ui.html" import icon, avatar, empty_state, fit_badge, csrf_field, club_thumb %}
 {% block title %}{{ club.name }} · CUNY ClubHub{% endblock %}
 {% block content %}
 <section class="club-hero" style="--accent: {{ club.accent }}">
@@ -22,8 +22,8 @@
       {% endif %}
     </div>
   </div>
-  <div class="club-hero-art">
-    <img src="{{ url_for('static', filename=club.image) }}" alt="">
+  <div class="club-hero-art {% if club.logo_record %}is-logo{% endif %}">
+    {{ club_thumb(club) }}
   </div>
 </section>
 
@@ -79,6 +79,7 @@
         <div><span>Meets</span><strong>{{ club.meeting_label }}</strong></div>
         <div><span>Location</span><strong>{{ club.location or 'TBD' }}</strong></div>
         <div><span>Contact</span><strong>{{ club.contact_email or 'Not provided' }}</strong></div>
+        <div><span>Artwork</span><strong>{{ club.artwork_note }}</strong></div>
       </div>
     </section>
 

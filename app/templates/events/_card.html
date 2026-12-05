@@ -2,7 +2,8 @@
 <article class="event-card">
   <div class="event-card-top">
     <a class="event-thumb" href="{{ url_for('events.detail', event_id=event.id) }}" style="--accent: {{ event.club.accent }}">
-      <img src="{{ url_for('static', filename=event.club.image) }}" alt="" loading="lazy">
+      <img class="{% if event.club.logo_record %}is-logo{% endif %}" src="{{ url_for('static', filename=event.club.image) }}" alt="{{ event.club.image_alt }}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+      <span class="club-thumb-fallback" hidden aria-hidden="true">{{ event.club.emoji }}</span>
       <span class="event-date-badge">
         <strong>{{ event.start_at.day }}</strong>
         <span>{{ event.start_at.strftime('%b') }}</span>

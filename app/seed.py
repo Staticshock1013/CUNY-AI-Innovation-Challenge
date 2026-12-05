@@ -20,7 +20,7 @@ from .models import (
     User,
     UserPreference,
 )
-from .seed_data.cuny_clubs import CUNY_CLUB_NAMES, infer_category
+from .seed_data.cuny_clubs import CUNY_CLUB_NAMES, infer_category, logo_for
 
 
 CATEGORY_STYLE = {
@@ -146,6 +146,9 @@ def _campus_users(campus: str, campus_index: int):
 def _club_for(campus: str, name: str, index: int, officer: User) -> Club:
     category = infer_category(campus, name)
     emoji, accent, image = CATEGORY_STYLE.get(category, CATEGORY_STYLE["Other"])
+    logo = logo_for(campus, name)
+    if logo:
+        image = logo["file"]
     return Club(
         name=name,
         category=category,

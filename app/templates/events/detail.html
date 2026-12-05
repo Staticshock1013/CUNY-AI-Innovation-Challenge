@@ -3,7 +3,7 @@
 {% block title %}{{ event.title }} · CUNY ClubHub{% endblock %}
 {% block content %}
 <div class="event-detail-hero" style="--accent: {{ event.club.accent }}">
-  <div class="event-detail-image"><img src="{{ url_for('static', filename=event.club.image) }}" alt=""></div>
+  <div class="event-detail-image {% if event.club.logo_record %}is-logo{% endif %}"><img class="{% if event.club.logo_record %}is-logo{% endif %}" src="{{ url_for('static', filename=event.club.image) }}" alt="{{ event.club.image_alt }}"></div>
   <div class="event-detail-copy">
     <div class="tag-row">{{ fit_badge(fit) }}<span class="tag">{{ event.category or event.club.category }}</span></div>
     <h1>{{ event.title }}</h1>

@@ -309,6 +309,12 @@ h3 { font-size: 1rem; letter-spacing: -.01em; }
 .reco-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; flex-wrap: wrap; }
 .club-thumb { position: relative; height: 100%; min-height: 96px; background: #f7f3f2; }
 .club-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.club-thumb.is-logo { background: #fff; }
+.club-thumb.is-logo img { object-fit: contain; padding: 14px; background: #fff; }
+.club-thumb-fallback { place-items: center; width: 100%; height: 100%; min-height: 96px; font-size: 1.8rem; background: #f7f3f2; }
+.club-thumb-fallback[hidden] { display: none; }
+.club-thumb-fallback:not([hidden]) { display: grid; }
+.logo-flag { position: absolute; left: 8px; bottom: 8px; z-index: 2; background: rgba(255,255,255,.94); color: #565151; border: 1px solid #e5e0df; border-radius: 999px; font-size: .62rem; font-weight: 700; letter-spacing: .01em; padding: 2px 7px; }
 .membership-widget { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .member-count { color: var(--muted); font-size: .74rem; display: inline-flex; align-items: center; gap: 4px; }
 .event-list { display: flex; flex-direction: column; gap: 10px; }
@@ -318,6 +324,7 @@ h3 { font-size: 1rem; letter-spacing: -.01em; }
 .event-card-top { display: flex; gap: 13px; }
 .event-thumb { position: relative; width: 96px; height: 88px; flex: 0 0 auto; border-radius: 10px; overflow: hidden; background: #f7f3f2; }
 .event-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.event-thumb img.is-logo { object-fit: contain; background: #fff; padding: 6px; }
 .event-date-badge { position: absolute; left: 7px; top: 7px; background: white; color: var(--text); border-radius: 8px; min-width: 34px; padding: 3px 5px; text-align: center; box-shadow: var(--shadow-sm); }
 .event-date-badge strong { display: block; font-size: .82rem; line-height: 1; }
 .event-date-badge span { font-size: .55rem; text-transform: uppercase; font-weight: 800; color: var(--blue); }
@@ -383,8 +390,12 @@ select { width: auto; min-width: 120px; }
 .club-hero-actions .membership-widget { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); padding: 5px 8px; border-radius: 10px; }
 .club-hero-actions .member-count { color: #f7f3f2; }
 .club-hero-actions .role-officer { background: rgba(255,255,255,.18); color: white; }
-.club-hero-art { position: relative; min-height: 240px; }
+.club-hero-art { position: relative; min-height: 240px; background: #f7f3f2; }
+.club-hero-art .club-thumb { min-height: 240px; }
 .club-hero-art img { width: 100%; height: 100%; object-fit: cover; opacity: .78; }
+.club-hero-art.is-logo { background: #fff; }
+.club-hero-art.is-logo .club-thumb { background: #fff; }
+.club-hero-art.is-logo img { object-fit: contain; opacity: 1; padding: 28px; background: #fff; }
 .club-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .club-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .club-rail { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 98px; }
@@ -599,6 +610,8 @@ input[type="file"] { font-size: .75rem; color: var(--muted); }
 .event-detail-hero { display: grid; grid-template-columns: 300px 1fr; gap: 0; background: linear-gradient(120deg, #272525, #3c3838); border-radius: var(--radius-lg); overflow: hidden; color: white; margin-bottom: 20px; box-shadow: var(--shadow); }
 .event-detail-image { min-height: 260px; }
 .event-detail-image img { width: 100%; height: 100%; object-fit: cover; opacity: .8; }
+.event-detail-image.is-logo { background: #fff; }
+.event-detail-image img.is-logo { object-fit: contain; opacity: 1; padding: 18px; background: #fff; }
 .event-detail-copy { padding: 30px; }
 .event-detail-copy h1 { color: white; margin: 12px 0; }
 .event-detail-meta { display: flex; align-items: center; gap: 7px; color: #cac5c4; font-size: .8rem; margin-top: 5px; }
@@ -744,6 +757,8 @@ input[type="file"] { font-size: .75rem; color: var(--muted); }
   .hero-content p:not(.eyebrow) { max-width: 90%; }
   .club-hero { grid-template-columns: 1fr; }
   .club-hero-art { display: none; }
+  .club-hero-art.is-logo { display: block; min-height: 148px; max-height: 180px; order: -1; }
+  .club-hero-art.is-logo .club-thumb { min-height: 148px; }
   .event-detail-hero { grid-template-columns: 1fr; }
   .event-detail-image { min-height: 180px; max-height: 220px; }
   .event-list.wide { grid-template-columns: 1fr; }
