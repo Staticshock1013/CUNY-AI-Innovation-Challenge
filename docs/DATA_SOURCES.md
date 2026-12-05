@@ -71,5 +71,14 @@ The BMCC demo includes the requested clubs:
 
 ## Images and flyer fixture
 
-- Club/campus artwork is locally generated SVG in `app/static/images/`.
+- Clubs without a supplied mark use locally generated category SVG in `app/static/images/`.
+- Twenty-nine clubs from the reference sheets use optimized WebP files in `app/static/images/logos/`. Those files are illustrative demo assets, not official club or CUNY logos. Each one is labeled “Illustrative” in discovery, search, recommendations, and club profiles, with alternative text and an emoji fallback if the file fails to load.
+- The reference sheets contained exact duplicate images. Duplicate club artwork (a second drawing of a club that already had a logo) was not stored. Two sheet labels were not added as clubs because they are not in the directory: SMITH (Student Investment Fund) and Baruch Crypto Club.
+- Verified names stay on the existing club records. No second row was created for a directory duplicate such as BMCC Photography Club.
 - `tests/fixtures/sample_flyer.png` is a generated flyer used for OCR and review-flow tests.
+
+## Logo verification and reuse
+
+Club names for the WebP set were checked against the CUNY Student Organizations Directory on December 5, 2026 (same endpoint as above). A listing is the activity signal the directory provides; it does not publish a separate inactive flag. Directory spellings that differ from the display name, including the BMCC programming-club typo and the City Tech ASME row, are stored beside the asset in `ILLUSTRATIVE_LOGOS`.
+
+The [CUNY media library guide](https://www.cuny.edu/website/cuny-wp-user-guide/media-library/) explains how staff insert files in the WordPress editor. It does not grant permission to reuse campus photography or every media-library file. Directory profile-picture URLs were therefore not downloaded or hotlinked. Attribution for the local marks is “Illustrative demo asset supplied for CUNY ClubHub. Not an official club, campus, or CUNY logo.”
