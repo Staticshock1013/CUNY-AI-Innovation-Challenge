@@ -225,16 +225,16 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
 
             seeded = seed_demo()
 
-    if not app.config.get("TESTING"):
-        logger.info(
-            "ClubHub started: env=%s database=%s uploads=%s ocr=%s sms=%s demo_seeded_now=%s",
-            app.config.get("APP_ENV"),
-            db.engine.url.render_as_string(hide_password=True),
-            app.config["UPLOAD_FOLDER"],
-            _tesseract_path(app) or "unavailable",
-            app.config.get("SMS_PROVIDER"),
-            seeded,
-        )
+        if not app.config.get("TESTING"):
+            logger.info(
+                "ClubHub started: env=%s database=%s uploads=%s ocr=%s sms=%s demo_seeded_now=%s",
+                app.config.get("APP_ENV"),
+                db.engine.url.render_as_string(hide_password=True),
+                app.config["UPLOAD_FOLDER"],
+                _tesseract_path(app) or "unavailable",
+                app.config.get("SMS_PROVIDER"),
+                seeded,
+            )
     return app
 
 
