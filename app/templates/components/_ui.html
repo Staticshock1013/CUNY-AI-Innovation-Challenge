@@ -18,13 +18,8 @@
 {%- endmacro %}
 
 {% macro club_thumb(club, class_name='') -%}
-<div class="club-thumb {{ class_name }} {% if club.logo_record %}is-logo{% endif %}" style="--accent: {{ club.accent }}">
-  <img src="{{ url_for('static', filename=club.image) }}" alt="{{ club.image_alt }}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
-  <span class="club-thumb-fallback" hidden>
-    <span aria-hidden="true">{{ club.emoji }}</span>
-    <span class="sr-only">{{ club.name }}</span>
-  </span>
-  {% if club.logo_record %}<span class="logo-flag">Illustrative</span>{% endif %}
+<div class="club-thumb {{ class_name }}" style="--accent: {{ club.accent }}">
+  <img src="{{ url_for('static', filename=club.image) }}" alt="" loading="lazy">
 </div>
 {%- endmacro %}
 

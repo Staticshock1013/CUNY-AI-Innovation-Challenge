@@ -48,7 +48,6 @@ LOCATION_HINTS = re.compile(
     r"\b(room|rm\.?|hall|building|center|centre|library|floor|campus|auditorium|theater|theatre|lobby)\b",
     re.IGNORECASE,
 )
-LOCATION_LABEL_RE = re.compile(r"\b(?:location|where|venue|place)\s*[:\-]\s*", re.IGNORECASE)
 
 
 def validate_upload(filename: str, data: bytes) -> str:
@@ -134,7 +133,7 @@ def _ocr_lines(image: Image.Image) -> tuple[str, list[dict], float]:
     return raw_text, lines, average
 
 
-def _pick_title(lines: list[dict]) -> tuple[str, float, set[str]]:
+def _pick_title(lines: list[dict]) -> tuple[str, float]:
     label_re = re.compile(
         r"^\s*(date|time|location|category|about|where|when|join|register|rsvp|free|food)\b[:\-.]?",
         re.IGNORECASE,
@@ -147,25 +146,9 @@ def _pick_title(lines: list[dict]) -> tuple[str, float, set[str]]:
         and not re.search(r"\b(join|free|food|rsvp)\b", line["text"], re.IGNORECASE)
     ]
     if not candidates:
-        return ("Untitled Event", 0.1, set())
+        return ("Untitled Event", 0.1)
     best = max(candidates, key=lambda line: (line["height"], -line["top"], len(line["text"])))
-    heading = [best]
-    best_index = lines.index(best)
-    for step in (-1, 1):
-        index = best_index + step
-        while (
-            0 <= index < len(lines)
-            and lines[index] in candidates
-            and lines[index]["height"] >= best["height"] * 0.7
-        ):
-            if step < 0:
-                heading.insert(0, lines[index])
-            else:
-                heading.append(lines[index])
-            index += step
-    title = " ".join(line["text"].strip(" .:-") for line in heading)[:160]
-    confidence = min(0.98, 0.45 + min(line["conf"] for line in heading) / 250)
-    return title, confidence, {line["text"] for line in heading}
+    return best["text"].strip(" .:-"), min(0.98, 0.45 + best["conf"] / 250)
 
 
 def _parse_date(raw_text: str) -> tuple[str, float]:
@@ -191,7 +174,7 @@ def _parse_clock(value: str, default: datetime) -> Optional[datetime]:
 
 def _parse_times(raw_text: str) -> tuple[str, str, float]:
     match = TIME_RANGE_RE.search(raw_text)
-    now = datetime.now().replace(minute=0, second=0, microsecond=0)
+    now = datetime.now().replace(second=0, microsecond=0)
     if match:
         start = _parse_clock(match.group(1), now)
         end = _parse_clock(match.group(2), now)
@@ -206,13 +189,14 @@ def _parse_times(raw_text: str) -> tuple[str, str, float]:
         start = _parse_clock(single.group(0), now)
         if start:
             return start.strftime("%H:%M"), (start + timedelta(hours=2)).strftime("%H:%M"), 0.6
-    return "18:00", "20:00", 0.0
+    return "18:00", "20:00", 0.2
 
 
 def _parse_location(lines: list[dict]) -> tuple[str, float]:
     for index, line in enumerate(lines):
-        if LOCATION_LABEL_RE.search(line["text"]):
-            candidate = LOCATION_LABEL_RE.split(line["text"], maxsplit=1)[-1].strip()
+        if re.search(r"location\s*[:\-]", line["text"], re.IGNORECASE):
+            value = re.split(r"location\s*[:\-]", line["text"], maxsplit=1, flags=re.IGNORECASE)
+            candidate = value[-1].strip() if value else ""
             if candidate:
                 return candidate, min(0.95, 0.45 + line["conf"] / 220)
             if index + 1 < len(lines):
@@ -235,11 +219,11 @@ def _parse_category(raw_text: str) -> tuple[str, float]:
     return category, min(0.9, 0.35 + score * 0.15)
 
 
-def _parse_campus(raw_text: str) -> tuple[str, float]:
+def _parse_campus(raw_text: str) -> str:
     for campus in ("BMCC", "Baruch", "Hunter", "City Tech", "Queens College", "Queens"):
         if re.search(rf"\b{re.escape(campus)}\b", raw_text, re.IGNORECASE):
-            return ("Queens" if campus == "Queens College" else campus), 0.9
-    return "", 0.0
+            return "Queens" if campus == "Queens College" else campus
+    return "BMCC"
 
 
 def extract_flyer(
@@ -263,20 +247,14 @@ def extract_flyer(
     if not raw_text.strip():
         raise ExtractionError("No readable text was found. Try a higher-resolution image or enter details manually.")
 
-    result = parse_flyer_text(lines)
-    result["confidence"]["ocr"] = round(ocr_confidence / 100, 2)
-    return result
-
-
-def parse_flyer_text(lines: list[dict]) -> dict:
-    raw_text = "\n".join(line["text"] for line in lines)
-    title, title_confidence, used_lines = _pick_title(lines)
+    title, title_confidence = _pick_title(lines)
     event_date, date_confidence = _parse_date(raw_text)
     start_time, end_time, time_confidence = _parse_times(raw_text)
     location, location_confidence = _parse_location(lines)
     category, category_confidence = _parse_category(raw_text)
-    campus, campus_confidence = _parse_campus(raw_text)
+    campus = _parse_campus(raw_text)
 
+    used_lines = {title}
     description_lines = [
         line["text"] for line in lines
         if line["text"] not in used_lines and len(line["text"]) > 12
@@ -292,7 +270,7 @@ def parse_flyer_text(lines: list[dict]) -> dict:
         "location": round(location_confidence, 2),
         "category": round(category_confidence, 2),
         "description": round(description_confidence, 2),
-        "campus": campus_confidence,
+        "ocr": round(ocr_confidence / 100, 2),
     }
     warnings = [key for key, value in confidence.items() if key != "ocr" and value < 0.5]
     return {

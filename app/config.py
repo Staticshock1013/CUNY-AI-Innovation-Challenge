@@ -42,14 +42,7 @@ class Config:
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
     TWILIO_FROM_NUMBER = os.environ.get("TWILIO_FROM_NUMBER", "")
     TIMEZONE = "America/New_York"
-    AUTO_SEED = _env_flag("AUTO_SEED", True)
-    DEMO_OFFICER_PASSWORD = os.environ.get("DEMO_OFFICER_PASSWORD") or "Officer123!"
-    DEMO_MEMBER_PASSWORD = os.environ.get("DEMO_MEMBER_PASSWORD") or "Member123!"
-    SHOW_DEMO_CREDENTIALS = _env_flag("SHOW_DEMO_CREDENTIALS", not IS_PRODUCTION)
-    LOGIN_ATTEMPT_LIMIT = int(os.environ.get("LOGIN_ATTEMPT_LIMIT", "10"))
-    LOGIN_ATTEMPT_WINDOW_SECONDS = 300
-    REGISTER_ATTEMPT_LIMIT = int(os.environ.get("REGISTER_ATTEMPT_LIMIT", "40"))
-    REGISTER_ATTEMPT_WINDOW_SECONDS = 3600
+    AUTO_SEED = os.environ.get("AUTO_SEED", "true").lower() == "true"
 
 
 class TestConfig(Config):
@@ -64,6 +57,4 @@ class TestConfig(Config):
     SESSION_COOKIE_SECURE = False
     REMEMBER_COOKIE_SECURE = False
     TRUST_PROXY = False
-    DEMO_OFFICER_PASSWORD = "Officer123!"
-    DEMO_MEMBER_PASSWORD = "Member123!"
-    SHOW_DEMO_CREDENTIALS = True
+    PREFERRED_URL_SCHEME = "http"
