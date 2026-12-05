@@ -88,7 +88,18 @@ Fields: `username` (3–20 chars, letters/numbers/_/-), `password` (min 8), `con
 - Valid codes are the 19 undergraduate colleges.
 - `next` must be a safe relative path.
 - Selection persists to `UserPreference.campus`.
-- Dashboard, Discover, recommendations, and events filter to the selected campus; `ALL` shows CUNY-wide content.
+- Locked accounts reject campus changes server-side.
+- Dashboard, Discover, recommendations, and events filter to the selected campus.
+- Direct access to other-campus clubs, events, RSVPs, and calendar routes is blocked for locked accounts.
+
+### Password recovery
+- `POST /auth/forgot-password` ? start recovery by username.
+- `GET/POST /auth/recover/question` ? answer one randomly selected question.
+- `POST /auth/recover/refresh` ? show a different question once.
+- `GET/POST /auth/reset-password` ? set a new password after verification.
+- `GET/POST /profile/security` ? configure or replace three recovery questions.
+- Recovery session state is temporary; answers are never stored in the session.
+- Recovery sessions expire after 10 minutes and allow at most 5 incorrect answers.
 
 ### Login
 Fields: `username`, `password`, optional `remember`.

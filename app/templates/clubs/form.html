@@ -32,7 +32,13 @@
     <div class="form-grid-2">
       <label class="field">
         <span class="field-label">Campus</span>
+        {% if campus_locked %}
+        <input type="hidden" name="campus" value="{{ form.campus.data or selected_campus }}">
+        <span class="input readonly-input">{{ selected_campus_full_name }}</span>
+        <span class="field-hint">Your club will use the CUNY college locked to your account.</span>
+        {% else %}
         {{ form.campus(class_="input") }}
+        {% endif %}
       </label>
       <label class="field">
         <span class="field-label">Accent color</span>

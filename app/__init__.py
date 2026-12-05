@@ -93,6 +93,7 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
             "selected_campus_label": "BMCC",
             "selected_campus_full_name": "Borough of Manhattan Community College",
             "selected_campus_photo": campus_hero_photo("BMCC"),
+            "campus_locked": False,
             "campus_theme": default_theme,
             "campus_theme_style": theme_style(default_theme),
             "campus_options": campus_options(),
@@ -133,6 +134,9 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
                     "selected_campus_label": campus_label(selected_campus),
                     "selected_campus_full_name": campus_full_name(selected_campus),
                     "selected_campus_photo": campus_hero_photo(selected_campus),
+                    "campus_locked": bool(
+                        current_user.preferences and current_user.preferences.campus_locked
+                    ),
                     "campus_theme": selected_theme,
                     "campus_theme_style": theme_style(selected_theme),
                 }

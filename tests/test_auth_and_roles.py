@@ -1,7 +1,19 @@
 from sqlalchemy import select
 
+from app.auth.security_questions import verify_answer
 from app.extensions import db
 from app.models import User
+
+
+REGISTER_DATA = {
+    "campus": "HUNTER",
+    "question_1": "favorite_color",
+    "answer_1": "Blue",
+    "question_2": "favorite_book",
+    "answer_2": "Dune",
+    "question_3": "favorite_food",
+    "answer_3": "Pizza",
+}
 
 
 def test_anonymous_redirected_to_login(client):
@@ -47,6 +59,7 @@ def test_registration_creates_member_account(client, app):
             "username": "newstudent",
             "password": "Password123!",
             "confirm_password": "Password123!",
+            **REGISTER_DATA,
         },
         follow_redirects=False,
     )
@@ -56,6 +69,11 @@ def test_registration_creates_member_account(client, app):
         assert user is not None
         assert user.display_name == "New Student"
         assert user.preferences is not None
+        assert user.preferences.campus == "HUNTER"
+        assert user.preferences.campus_locked is True
+        assert len(user.security_answers) == 3
+        assert all(answer.answer_hash != "Blue" for answer in user.security_answers)
+        assert verify_answer(user.security_answers[0], "blue")
         assert user.notification_preference is not None
 
 
@@ -67,6 +85,7 @@ def test_duplicate_username_case_insensitive(client):
             "username": "MEMBER",
             "password": "Password123!",
             "confirm_password": "Password123!",
+            **REGISTER_DATA,
         },
     )
     assert response.status_code == 200
@@ -81,6 +100,7 @@ def test_short_password_rejected(client, app):
             "username": "shortpass",
             "password": "short",
             "confirm_password": "short",
+            **REGISTER_DATA,
         },
     )
     assert response.status_code == 200

@@ -10,7 +10,8 @@ from .ai.analytics import category_coverage, club_health
 from .campus_images import CAMPUS_PHOTO_CREDITS
 from .cuny import campus_full_name, campus_label, is_valid_campus, resolved_campus
 from .extensions import db
-from .forms import AvailabilityForm, ProfilePreferencesForm
+from .auth.security_questions import set_security_answers
+from .forms import AvailabilityForm, ProfilePreferencesForm, ProfileSecurityForm
 from .models import AvailabilityWindow, Club, EventRsvp
 from .services import (
     availability_windows,
@@ -125,7 +126,7 @@ def preferences():
         preferences.free_text = form.free_text.data or ""
         preferences.commitment = form.commitment.data
         preferences.meeting_style = form.meeting_style.data
-        if is_valid_campus(form.campus.data):
+        if not preferences.campus_locked and is_valid_campus(form.campus.data):
             preferences.campus = form.campus.data
         db.session.commit()
         flash("Preferences saved. Your recommendations have been refreshed.", "success")
@@ -142,6 +143,9 @@ def preferences():
 @login_required
 def set_campus():
     preferences = ensure_preferences(current_user)
+    if preferences.campus_locked:
+        flash("Your CUNY college is locked to your registration campus.", "error")
+        return redirect(safe_next_url(request.form.get("next")))
     campus = (request.form.get("campus") or "").strip()
     next_url = safe_next_url(request.form.get("next"))
     if not is_valid_campus(campus):
@@ -151,6 +155,25 @@ def set_campus():
     db.session.commit()
     flash(f"Campus changed to {campus_full_name(campus)}.", "success")
     return redirect(next_url)
+
+
+@main_bp.route("/profile/security", methods=["GET", "POST"])
+@login_required
+def account_security():
+    form = ProfileSecurityForm()
+    if request.method == "GET":
+        for index, answer in enumerate(current_user.security_answers, start=1):
+            getattr(form, f"question_{index}").data = answer.question_key
+    if form.validate_on_submit():
+        set_security_answers(
+            current_user,
+            [form.question_1.data, form.question_2.data, form.question_3.data],
+            [form.answer_1.data, form.answer_2.data, form.answer_3.data],
+        )
+        db.session.commit()
+        flash("Your password recovery questions were updated.", "success")
+        return redirect(url_for("main.preferences"))
+    return render_template("security.html", form=form)
 
 
 @main_bp.get("/credits")

@@ -60,7 +60,7 @@
 ## Data model
 
 - `User`: unique normalized username, display name, password hash, global administrator flag.
-- `UserPreference`: interests, free text, commitment, meeting style, selected campus.
+- `UserPreference`: interests, free text, commitment, meeting style, selected campus, campus lock.
 - `AvailabilityWindow`: weekday + start/end time.
 - `Club`: profile, campus, meeting schedule, category, imagery, staff advisor, approval status, reviewer metadata.
 - `Membership`: user ↔ club, role `MEMBER`/`OFFICER`.
@@ -69,6 +69,7 @@
 - `Announcement`: club update with author.
 - `NotificationPreference`: SMS opt-in/phone, calendar email opt-in/email, alert toggles.
 - `Notification`: in-app/SMS/calendar-email delivery record with status and links.
+- `SecurityAnswer`: one of three hashed recovery answers per user.
 - `FlyerExtraction`: uploaded file, OCR text, parsed fields, confidence.
 
 ## Campus context
@@ -81,6 +82,15 @@ The campus picker is a Carbon-aligned, searchable dropdown in the topbar. The se
 - Recommendation scoring
 
 The selected campus always filters dashboard recommendations, Discover, and events. Officer tools and analytics remain scoped to the user's actual officer clubs, not to the selected campus.
+
+## Campus locking and password recovery
+
+- Registrations require a CUNY college and store `campus_locked = true`.
+- Locked accounts use a read-only campus label and cannot change campuses through the UI or direct POST.
+- Club/event access and membership/RSVP/calendar routes reject cross-campus resources for locked accounts.
+- Demo accounts remain unlocked so campus switching can be demonstrated.
+- Password recovery uses three predefined security questions. Only salted hashes of normalized, case-insensitive answers are stored.
+- Recovery state is kept in a short-lived signed session; no answers or plaintext reset tokens are stored in the database.
 
 ## Administrator and club approval
 

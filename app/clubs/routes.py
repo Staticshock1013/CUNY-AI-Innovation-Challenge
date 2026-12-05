@@ -31,6 +31,15 @@ from ..utils import is_htmx
 clubs_bp = Blueprint("clubs", __name__, url_prefix="/clubs")
 
 
+def _campus_forbidden(club: Club) -> bool:
+    preferences = current_user.preferences
+    return bool(
+        preferences
+        and preferences.campus_locked
+        and club.campus != preferences.campus
+    )
+
+
 def _club_detail_context(club: Club) -> dict:
     now = datetime.now()
     events = sorted(
@@ -66,10 +75,12 @@ def create():
         valid_codes = {code for code, _ in form.campus.choices}
         form.campus.data = preferred if preferred in valid_codes else "BMCC"
     if form.validate_on_submit():
+        preferences = ensure_preferences(current_user)
+        campus = preferences.campus if preferences.campus_locked else form.campus.data
         club = Club(
             name=form.name.data.strip(),
             category=form.category.data,
-            campus=form.campus.data,
+            campus=campus,
             description=form.description.data.strip(),
             meeting_day=form.meeting_day.data,
             meeting_start=form.meeting_start.data,
@@ -102,6 +113,8 @@ def create():
 @login_required
 def detail(club_id: int):
     club = get_club_or_404(club_id)
+    if _campus_forbidden(club):
+        abort(404)
     if not club.is_approved and not current_user.is_admin and not current_user.is_member_of(club.id):
         abort(404)
     context = _club_detail_context(club)
@@ -115,9 +128,10 @@ def edit(club_id: int):
     club = require_officer(club_id)
     form = ClubForm(obj=club)
     if form.validate_on_submit():
+        preferences = ensure_preferences(current_user)
         club.name = form.name.data.strip()
         club.category = form.category.data
-        club.campus = form.campus.data
+        club.campus = preferences.campus if preferences.campus_locked else form.campus.data
         club.description = form.description.data.strip()
         club.meeting_day = form.meeting_day.data
         club.meeting_start = form.meeting_start.data
@@ -149,6 +163,8 @@ def delete(club_id: int):
 @login_required
 def join(club_id: int):
     club = get_club_or_404(club_id)
+    if _campus_forbidden(club):
+        abort(404)
     if current_user.membership_for(club.id):
         message, tone = "You are already a member of this club.", "info"
     else:
@@ -169,6 +185,8 @@ def join(club_id: int):
 @login_required
 def leave(club_id: int):
     club = get_club_or_404(club_id)
+    if _campus_forbidden(club):
+        abort(404)
     membership = current_user.membership_for(club.id)
     if not membership:
         message, tone = "You are not a member of this club.", "info"

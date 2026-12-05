@@ -21,7 +21,10 @@ No Java, Maven, Spring, PostgreSQL, or separate AI microservice is required.
 ## Features
 
 - Username + password registration and login; no email is required to create an account.
-- Carbon-aligned, searchable CUNY college picker in the topbar with all 19 undergraduate colleges.
+- Registration requires the student?s CUNY college and three security questions.
+- New student accounts are locked to their registration campus; demo accounts remain switchable.
+- Password recovery uses three hashed security answers; no email or phone is required.
+- Campus-locked student accounts show their CUNY college as a read-only label; demo accounts keep the searchable picker.
 - Selected college persists to the user profile and filters dashboard recommendations, Discover, and events.
 - Six curated demo clubs for every undergraduate CUNY college (114 total), sourced from the CUNY Student Organizations Directory.
 - Per-club roles: every account can be a **Member** of one club and an **Officer** of another.
@@ -83,6 +86,8 @@ The app opens at **http://localhost:5000**. The SQLite database is created autom
 Additional BMCC members: `jordan` / `Member123!`, `priya` / `Member123!`.
 
 New clubs created by non-admin users remain hidden from Discover until an administrator approves them in **Club requests**. Administrators use a dedicated Administration-only workspace.
+
+Students configure or replace their password-recovery questions from **Preferences ? Account security**.
 
 Every other undergraduate campus has a demo officer and member account:
 

@@ -13,15 +13,21 @@ def ensure_campus_column() -> None:
     if "user_preferences" not in inspector.get_table_names():
         return
     columns = {column["name"] for column in inspector.get_columns("user_preferences")}
-    if "campus" in columns:
-        return
     with db.engine.begin() as connection:
-        connection.execute(
-            text("ALTER TABLE user_preferences ADD COLUMN campus VARCHAR(80) NOT NULL DEFAULT 'BMCC'")
-        )
-        connection.execute(
-            text("UPDATE user_preferences SET campus = 'BMCC' WHERE campus IS NULL OR campus = ''")
-        )
+        if "campus" not in columns:
+            connection.execute(
+                text("ALTER TABLE user_preferences ADD COLUMN campus VARCHAR(80) NOT NULL DEFAULT 'BMCC'")
+            )
+            connection.execute(
+                text("UPDATE user_preferences SET campus = 'BMCC' WHERE campus IS NULL OR campus = ''")
+            )
+        if "campus_locked" not in columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE user_preferences ADD COLUMN campus_locked BOOLEAN "
+                    "NOT NULL DEFAULT 0"
+                )
+            )
 
 
 def clear_club_emojis() -> None:

@@ -48,6 +48,13 @@ class User(UserMixin, TimestampMixin, db.Model):
     memberships = db.relationship(
         "Membership", back_populates="user", cascade="all, delete-orphan", lazy="selectin"
     )
+    security_answers = db.relationship(
+        "SecurityAnswer",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        order_by="SecurityAnswer.position",
+        lazy="selectin",
+    )
     rsvps = db.relationship(
         "EventRsvp", back_populates="user", cascade="all, delete-orphan", lazy="selectin"
     )
@@ -103,6 +110,7 @@ class UserPreference(db.Model):
     meeting_style = db.Column(db.String(40), default="Either", nullable=False)
     timezone = db.Column(db.String(64), default="America/New_York", nullable=False)
     campus = db.Column(db.String(80), default="BMCC", nullable=False, index=True)
+    campus_locked = db.Column(db.Boolean, default=False, nullable=False)
 
     user = db.relationship("User", back_populates="preferences")
     availability_windows = db.relationship(
@@ -127,6 +135,19 @@ class UserPreference(db.Model):
         from .cuny import campus_full_name
 
         return campus_full_name(self.campus, "Borough of Manhattan Community College")
+
+
+class SecurityAnswer(db.Model):
+    __tablename__ = "security_answers"
+    __table_args__ = (db.UniqueConstraint("user_id", "position", name="uq_security_user_position"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    position = db.Column(db.Integer, nullable=False)
+    question_key = db.Column(db.String(64), nullable=False)
+    answer_hash = db.Column(db.String(255), nullable=False)
+
+    user = db.relationship("User", back_populates="security_answers")
 
 
 class AvailabilityWindow(db.Model):
