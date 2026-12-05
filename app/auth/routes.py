@@ -24,6 +24,8 @@ def login():
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember.data)
             flash(f"Welcome back, {user.display_name.split()[0]}!", "success")
+            if user.is_admin:
+                return redirect(url_for("admin.club_requests"))
             return redirect(safe_next_url(request.args.get("next")))
         flash("Invalid username or password.", "error")
     return render_template("auth/login.html", form=form)

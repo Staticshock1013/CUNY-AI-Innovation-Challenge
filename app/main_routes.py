@@ -7,7 +7,8 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from .ai.analytics import category_coverage, club_health
-from .cuny import ALL_CAMPUS, campus_full_name, campus_label, is_valid_campus
+from .campus_images import CAMPUS_PHOTO_CREDITS
+from .cuny import campus_full_name, campus_label, is_valid_campus, resolved_campus
 from .extensions import db
 from .forms import AvailabilityForm, ProfilePreferencesForm
 from .models import AvailabilityWindow, Club, EventRsvp
@@ -31,7 +32,7 @@ main_bp = Blueprint("main", __name__)
 @login_required
 def dashboard():
     preferences = ensure_preferences(current_user)
-    selected = preferences.campus or "BMCC"
+    selected = resolved_campus(preferences.campus)
     campus_ids = campus_club_ids(selected)
     recommendations = recommend(current_user, top_n=3, campus=selected)
     upcoming = upcoming_events(campus_ids, limit=6)
@@ -70,8 +71,8 @@ def discover():
     preferences = ensure_preferences(current_user)
     query = request.args.get("q", "")
     category = request.args.get("category", "")
-    campus = preferences.campus or "BMCC"
-    campus_filter = "" if campus == ALL_CAMPUS else campus
+    campus = resolved_campus(preferences.campus)
+    campus_filter = campus
     sort = request.args.get("sort", "match")
     only_mine = request.args.get("my") == "1"
     clubs = search_clubs(query, category, campus_filter, sort)
@@ -105,7 +106,7 @@ def discover():
 @login_required
 def recommendations():
     preferences = ensure_preferences(current_user)
-    results = recommend(current_user, top_n=8, campus=preferences.campus)
+    results = recommend(current_user, top_n=8, campus=resolved_campus(preferences.campus))
     return render_template(
         "recommendations.html",
         recommendations=results,
@@ -148,12 +149,23 @@ def set_campus():
         return redirect(next_url)
     preferences.campus = campus
     db.session.commit()
-    if campus == ALL_CAMPUS:
-        label = "All CUNY colleges"
-    else:
-        label = campus_full_name(campus)
-    flash(f"Campus changed to {label}.", "success")
+    flash(f"Campus changed to {campus_full_name(campus)}.", "success")
     return redirect(next_url)
+
+
+@main_bp.get("/credits")
+@login_required
+def credits():
+    photos = [
+        {
+            "code": code,
+            "label": campus_label(code),
+            "full": campus_full_name(code),
+            **photo,
+        }
+        for code, photo in CAMPUS_PHOTO_CREDITS.items()
+    ]
+    return render_template("credits.html", photos=photos)
 
 
 @main_bp.post("/profile/availability")

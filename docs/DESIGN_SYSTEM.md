@@ -1,24 +1,32 @@
 # Design System
 
-CUNY ClubHub uses a custom responsive design inspired by the supplied reference screens: a deep navy sidebar, bright blue actions, white cards on a cool gray background, photo-like category artwork, and clear match/fit badges.
+CUNY ClubHub uses a custom responsive design inspired by the supplied reference screens: a deep campus-tinted sidebar, school-colored actions, white cards on a cool gray background, photo-like category artwork, and clear match/fit badges. The active campus controls the color theme.
 
 ## Design tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `--navy` | `#081f3d` | Sidebar, dark surfaces |
-| `--navy-2` | `#0b2a4a` | Sidebar gradient |
-| `--blue` | `#0b63f6` | Primary actions, active nav |
-| `--blue-soft` | `#e8f0ff` | Secondary buttons, icon tiles |
-| `--bg` | `#f4f7fc` | Page background |
-| `--surface` | `#ffffff` | Cards, panels |
-| `--text` | `#0f172a` | Primary text |
-| `--muted` | `#64748b` | Metadata |
-| `--border` | `#e2e8f0` | Borders and dividers |
-| `--green` | `#0f9f6e` | Fit/match success |
-| `--amber` | `#d97706` | Warnings, partial overlap |
-| `--red` | `#dc2626` | Errors, conflicts |
-| `--violet` | `#7c3aed` | Officer accents, AI badges |
+| Token | Use |
+|---|---|
+| `--accent` | Campus primary actions, active nav |
+| `--accent-strong` | Hover and selected states |
+| `--accent-soft` | Secondary buttons, icon tiles |
+| `--accent-ink` | Text on soft accent surfaces |
+| `--accent-glow` | Focus rings and accent shadows |
+| `--secondary` | Campus secondary accent |
+| `--on-accent` | Text on accent-colored controls |
+| `--sidebar-from` / `--sidebar-to` | Campus-tinted sidebar gradient |
+| `--sidebar-glow` | Sidebar radial highlight |
+| `--hero-from` / `--hero-to` | Campus hero gradients |
+| `--bg` | Page background |
+| `--surface` | Cards, panels |
+| `--text` | Primary text |
+| `--muted` | Metadata |
+| `--border` | Borders and dividers |
+| `--green` | Fit/match success |
+| `--amber` | Warnings, partial overlap |
+| `--red` | Errors, conflicts |
+| `--violet` | Officer accents, AI badges |
+
+Campus palettes live in `app/campus_themes.py`. Light brand colors such as gold and silver use darker action-safe variants while retaining the brighter color as the secondary accent. Semantic green, amber, and red remain fixed. The sidebar is tinted with a dark blend of the active campus primary color.
 
 Spacing follows an 8px base with 12/16/20/24/32px gaps. Cards use 14–22px radii and light shadows. Typography is an Inter-style system stack.
 
@@ -81,7 +89,6 @@ The topbar campus selector follows the Carbon Dropdown anatomy while retaining t
 - Alphabetical options; selected option uses a checkmark.
 - No decorative icons inside options.
 - Scrollable menu with a search/filter field for the 19 undergraduate colleges.
-- "All CUNY colleges" option for cross-campus browsing.
 - Short labels in the menu; full college names are available to assistive technology and tooltips.
 - Desktop menu is anchored to the field; mobile menu becomes a fixed sheet.
 - Keyboard support: Enter/Space/Down opens, Up/Down navigates, Home/End jumps, Enter selects, Esc closes, Tab closes.

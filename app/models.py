@@ -13,6 +13,10 @@ from .utils import day_label, format_date, format_time
 ROLE_MEMBER = "MEMBER"
 ROLE_OFFICER = "OFFICER"
 
+CLUB_PENDING = "PENDING"
+CLUB_APPROVED = "APPROVED"
+CLUB_DENIED = "DENIED"
+
 
 def utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
@@ -30,6 +34,7 @@ class User(UserMixin, TimestampMixin, db.Model):
     username_key = db.Column(db.String(32), unique=True, nullable=False, index=True)
     display_name = db.Column(db.String(80), nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
+    is_admin = db.Column(db.Boolean, default=False, nullable=False, index=True)
 
     preferences = db.relationship(
         "UserPreference", back_populates="user", uselist=False, cascade="all, delete-orphan"
@@ -157,10 +162,19 @@ class Club(TimestampMixin, db.Model):
     meeting_end = db.Column(db.Time, default=time(20, 0), nullable=False)
     location = db.Column(db.String(160), default="", nullable=False)
     contact_email = db.Column(db.String(160), default="", nullable=False)
-    emoji = db.Column(db.String(16), default="💡", nullable=False)
+    advisor_name = db.Column(db.String(120), default="", nullable=False)
+    advisor_email = db.Column(db.String(160), default="", nullable=False)
+    advisor_department = db.Column(db.String(120), default="", nullable=False)
+    emoji = db.Column(db.String(16), default="", nullable=False)
     accent = db.Column(db.String(16), default="#0b63f6", nullable=False)
     image = db.Column(db.String(160), default="", nullable=False)
     created_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    approval_status = db.Column(db.String(16), default=CLUB_APPROVED, nullable=False, index=True)
+    reviewed_at = db.Column(db.DateTime, nullable=True)
+    reviewed_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+
+    creator = db.relationship("User", foreign_keys=[created_by_id])
+    reviewer = db.relationship("User", foreign_keys=[reviewed_by_id])
 
     memberships = db.relationship(
         "Membership", back_populates="club", cascade="all, delete-orphan", lazy="selectin"
@@ -175,6 +189,18 @@ class Club(TimestampMixin, db.Model):
         order_by="Announcement.created_at.desc()",
         lazy="selectin",
     )
+
+    @property
+    def is_approved(self) -> bool:
+        return self.approval_status == CLUB_APPROVED
+
+    @property
+    def is_pending(self) -> bool:
+        return self.approval_status == CLUB_PENDING
+
+    @property
+    def is_denied(self) -> bool:
+        return self.approval_status == CLUB_DENIED
 
     @property
     def member_count(self) -> int:

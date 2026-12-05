@@ -8,6 +8,8 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from ..ai.schedule import evaluate_interval
+from ..auth.decorators import require_officer
+from ..campus_themes import campus_theme, theme_style
 from ..extensions import db
 from ..models import Club, Event, EventRsvp, Membership
 from ..services import availability_windows, campus_club_ids, ensure_preferences
@@ -75,6 +77,8 @@ def index():
 @login_required
 def detail(event_id: int):
     event = _event_or_404(event_id)
+    if not event.club.is_approved and not current_user.is_admin and not current_user.is_member_of(event.club.id):
+        abort(404)
     fit = evaluate_interval(event.start_at, event.end_at, availability_windows(current_user))
     google_url, ics_url = calendar_links(event)
     return render_template(
@@ -83,6 +87,21 @@ def detail(event_id: int):
         fit=fit,
         google_url=google_url,
         ics_url=ics_url,
+        officer_view=current_user.is_officer_of(event.club_id),
+    )
+
+
+@events_bp.get("/<int:event_id>/flyer")
+@login_required
+def flyer(event_id: int):
+    event = _event_or_404(event_id)
+    require_officer(event.club_id)
+    flyer_theme = campus_theme(event.club.campus)
+    return render_template(
+        "events/flyer.html",
+        event=event,
+        flyer_theme=flyer_theme,
+        flyer_style=theme_style(flyer_theme),
     )
 
 

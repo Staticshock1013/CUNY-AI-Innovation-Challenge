@@ -10,6 +10,15 @@ def test_anonymous_redirected_to_login(client):
     assert "/auth/login" in response.headers["Location"]
 
 
+def test_login_uses_bmcc_campus_photo(client):
+    response = client.get("/auth/login")
+    assert response.status_code == 200
+    assert b"images/campuses/bmcc.jpg" in response.data
+    assert b"campus-hero.svg" not in response.data
+    assert b"Kidfly182" in response.data
+    assert b"CC BY 4.0" in response.data
+
+
 def test_login_uses_username_not_email(member_client):
     response = member_client.get("/")
     assert response.status_code == 200
@@ -81,15 +90,21 @@ def test_short_password_rejected(client, app):
         ) is None
 
 
-def test_member_cannot_create_officer_content(member_client):
+def test_member_cannot_create_officer_content(member_client, app):
+    assert member_client.get("/officer/events/new").status_code == 403
     assert member_client.post(
-        "/clubs/1/events",
+        "/officer/events/new",
         data={
+            "club_id": 1,
             "title": "Nope",
             "start_at": "2026-12-20T18:00",
             "end_at": "2026-12-20T20:00",
         },
     ).status_code == 403
+    with app.app_context():
+        from app.models import Event
+
+        assert db.session.scalar(select(Event).where(Event.title == "Nope")) is None
     assert member_client.post(
         "/clubs/1/announcements", data={"title": "Nope", "body": "No access"}
     ).status_code == 403

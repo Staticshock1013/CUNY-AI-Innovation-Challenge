@@ -59,10 +59,10 @@
 
 ## Data model
 
-- `User`: unique normalized username, display name, password hash.
+- `User`: unique normalized username, display name, password hash, global administrator flag.
 - `UserPreference`: interests, free text, commitment, meeting style, selected campus.
 - `AvailabilityWindow`: weekday + start/end time.
-- `Club`: profile, campus, meeting schedule, category, imagery.
+- `Club`: profile, campus, meeting schedule, category, imagery, staff advisor, approval status, reviewer metadata.
 - `Membership`: user ↔ club, role `MEMBER`/`OFFICER`.
 - `Event`: club, title, description, start/end, location, category.
 - `EventRsvp`: user ↔ event.
@@ -80,7 +80,20 @@ The campus picker is a Carbon-aligned, searchable dropdown in the topbar. The se
 - Event list
 - Recommendation scoring
 
-Choosing “All CUNY” disables the campus filter. Officer tools and analytics remain scoped to the user’s actual officer clubs, not to the selected campus.
+The selected campus always filters dashboard recommendations, Discover, and events. Officer tools and analytics remain scoped to the user's actual officer clubs, not to the selected campus.
+
+## Administrator and club approval
+
+CUNY administrators are global users with `is_admin = true`; this is separate from per-club Member/Officer roles.
+
+- Non-admin club submissions start as `PENDING` and remain hidden from Discover, recommendations, and event listings.
+- Administrators review pending clubs in `/admin/club-requests`, where the requester's username is shown.
+- Approval sets `APPROVED`; denial sets `DENIED` and keeps the club hidden.
+- Both decisions create an in-app notification for the club creator.
+- Admin-created clubs are automatically approved.
+- Admin routes require server-side `admin_required` authorization and are hidden from non-admin navigation.
+- Administrators are restricted to the Administration workspace; student/officer routes redirect them to Club requests.
+- Approved clubs are tracked with meeting location and staff advisor details.
 
 ## Key flows
 

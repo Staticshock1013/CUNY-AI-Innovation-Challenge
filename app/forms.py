@@ -159,7 +159,9 @@ class ClubForm(FlaskForm):
     meeting_end = TimeField("Ends", validators=[DataRequired()], default=time(20, 0))
     location = StringField("Location", validators=[Optional(), Length(max=160)])
     contact_email = StringField("Contact email", validators=[Optional(), Length(max=160), Email()])
-    emoji = StringField("Emoji", validators=[Optional(), Length(max=8)], default="💡")
+    advisor_name = StringField("Advisor name", validators=[DataRequired(), Length(max=120)])
+    advisor_email = StringField("Advisor email", validators=[DataRequired(), Length(max=160), Email()])
+    advisor_department = StringField("Department or title", validators=[Optional(), Length(max=120)])
     accent = StringField("Accent color", validators=[Optional(), Length(max=16)], default="#0b63f6")
     submit = SubmitField("Save club")
 
@@ -180,6 +182,10 @@ class EventForm(FlaskForm):
     def validate_end_at(self, field):
         if self.start_at.data and field.data and field.data <= self.start_at.data:
             raise ValidationError("End time must be after start time.")
+
+
+class OfficerEventForm(EventForm):
+    club_id = SelectField("Club", coerce=int, validators=[DataRequired()])
 
 
 class AnnouncementForm(FlaskForm):
